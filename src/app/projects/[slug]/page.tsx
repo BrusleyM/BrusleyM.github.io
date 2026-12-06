@@ -8,7 +8,9 @@ import { caseStudies } from "@/data/caseStudies";
 import { projects } from "@/data/content";
 
 export function generateStaticParams() {
-  return Object.keys(caseStudies).map((slug) => ({ slug }));
+  return projects
+    .filter((item) => item.hasCaseStudy && caseStudies[item.slug])
+    .map((item) => ({ slug: item.slug }));
 }
 
 export const dynamicParams = false;
