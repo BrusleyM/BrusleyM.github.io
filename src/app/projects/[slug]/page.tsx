@@ -4,11 +4,9 @@ import { Footer } from "@/components/Footer";
 import { Arrow } from "@/components/Icons";
 import { Nav } from "@/components/Nav";
 import { Chips, SectionTitle, TechnicalVisual } from "@/components/Parts";
-import { caseStudyHref, findNextPublished, publishedCaseStudies } from "@/data/publishedCaseStudies";
+import { caseStudyHref, caseStudyRouteParams, findNextPublished, publishedCaseStudies } from "@/data/publishedCaseStudies";
 
-export function generateStaticParams() {
-  return publishedCaseStudies.map(({ project }) => ({ slug: project.slug }));
-}
+export const generateStaticParams = caseStudyRouteParams;
 
 export const dynamicParams = false;
 

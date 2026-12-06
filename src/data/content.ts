@@ -100,7 +100,7 @@ export const projects = [
     no: "02",
     name: "Ping-Pong VR",
     label: "Immersive sports simulation",
-    text: "A VR table-tennis game for Meta Quest with an AI opponent, a guided tutorial and online play.",
+    text: "A VR table-tennis game for Meta Quest with an AI opponent and a guided tutorial.",
     tags: ["OpenXR", "C#", "Physics", "Meta Quest"],
     visual: "pingpong",
   },

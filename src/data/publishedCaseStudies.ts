@@ -1,5 +1,5 @@
 import { caseStudies, type CaseStudy } from "./caseStudies.ts";
-import { projects } from "./content.ts";
+import { projects, type ProjectSlug } from "./content.ts";
 
 type Project = (typeof projects)[number];
 
@@ -27,9 +27,11 @@ export function findNextPublished(
   return index < 0 ? undefined : published[index + 1];
 }
 
-export const caseStudyHref = (slug: string) => `/projects/${slug}/`;
+export const caseStudyHref = (slug: ProjectSlug) => `/projects/${slug}/`;
 
 export const publishedCaseStudies = selectPublished(projects, caseStudies);
+
+export const caseStudyRouteParams = () => publishedCaseStudies.map(({ project }) => ({ slug: project.slug }));
 
 export const publishedSlugs: ReadonlySet<string> = new Set(
   publishedCaseStudies.map((entry) => entry.project.slug),
