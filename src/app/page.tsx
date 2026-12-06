@@ -6,6 +6,7 @@ import { Arrow, Chevron, Lock } from "@/components/Icons";
 import { Nav } from "@/components/Nav";
 import { Chips, SectionTitle, TechnicalVisual } from "@/components/Parts";
 import { clientWork, expertise, philosophy, projects } from "@/data/content";
+import { publishedSlugs } from "@/data/publishedCaseStudies";
 import { site } from "@/data/site";
 
 export default function HomePage() {
@@ -80,11 +81,11 @@ export default function HomePage() {
               </div>
               <div className="stats">
                 <div>
-                  <strong>04</strong>
+                  <strong>{String(clientWork.length + 1).padStart(2, "0")}</strong>
                   <span>Client engagements</span>
                 </div>
                 <div>
-                  <strong>03</strong>
+                  <strong>{String(projects.length).padStart(2, "0")}</strong>
                   <span>Featured products</span>
                 </div>
               </div>
@@ -162,8 +163,8 @@ export default function HomePage() {
                     </p>
                     <h3>{project.name}</h3>
                     <p>{project.text}</p>
-                    <Chips tags={project.tags} />
-                    {project.hasCaseStudy && (
+                    <Chips tags={[...project.tags]} />
+                    {publishedSlugs.has(project.slug) && (
                       <Link className="text-button" href={`/projects/${project.slug}/`}>
                         View case study <Chevron />
                       </Link>

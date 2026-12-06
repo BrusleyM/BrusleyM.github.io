@@ -61,16 +61,17 @@ export const clientWork: {
   },
 ];
 
-export const projects: {
+type ProjectCard = {
   slug: string;
   no: string;
   name: string;
   label: string;
   text: string;
-  tags: string[];
+  tags: readonly string[];
   visual: Visual;
-  hasCaseStudy: boolean;
-}[] = [
+};
+
+export const projects = [
   {
     slug: "neoxr-ar-showroom",
     no: "01",
@@ -79,7 +80,6 @@ export const projects: {
     text: "An AR vehicle showroom connecting immersive product exploration with affordability estimates and dealership analytics.",
     tags: ["AR Foundation", "Unity", "Analytics", "Mobile"],
     visual: "car",
-    hasCaseStudy: true,
   },
   {
     slug: "ping-pong-vr",
@@ -89,19 +89,19 @@ export const projects: {
     text: "A responsive VR table-tennis experience with a guided tutorial, natural interaction and physically convincing play.",
     tags: ["OpenXR", "C#", "Physics", "Meta Quest"],
     visual: "pingpong",
-    hasCaseStudy: false,
   },
   {
     slug: "framework",
     no: "03",
     name: "Framework",
-    label: "Industrial digital-twin pipeline",
-    text: "A reusable Unity framework and Blender pipeline for industrial visualization and forklift digital-twin work.",
+    label: "Unity sequencing packages",
+    text: "Reusable Unity packages for telling guided flows as ordered steps, used in a forklift training scene and the Ping-Pong VR tutorial.",
     tags: ["Unity", "Blender", "Shaders", "Tooling"],
     visual: "forklift",
-    hasCaseStudy: false,
   },
-];
+] as const satisfies readonly ProjectCard[];
+
+export type ProjectSlug = (typeof projects)[number]["slug"];
 
 export const philosophy = [
   ["Understand", "Define the real problem."],

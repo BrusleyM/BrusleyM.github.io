@@ -4,7 +4,7 @@
 - site.ts: email, linkedin and formEndpoint are empty, so those links and the contact form are hidden until filled. With only an email the form opens a mailto draft; with a form service endpoint it posts there.
 - Hero image is the Figma Make placeholder. Replace with the Blender CYAN CORE render; add the image-sequence player after that.
 - All TechnicalVisual blocks are placeholders: need screenshots or clips for DAK, SasimIT, African Technopreneurs (Actom 360 walkthrough), NEOXR, Ping-Pong VR, Framework.
-- Only NEOXR has a case study, and it carries no role, timeline, challenges or results because none were verified. Add real ones, then Ping-Pong VR and Framework case studies.
+- NEOXR is the only published case study and carries no role, timeline or results because none were verified. Ping-Pong VR and Framework are drafts (`status: "draft"` in `src/data/caseStudies.ts`); confirm the claims in `docs/case-study-verification.md`, add role, timeline and screenshots, then set `status: "published"`.
 - One client project is confidential and unreleased: show it only as the anonymised "confidential XR project" and keep every identifying detail out of this repository.
 - Removed from the Figma design as unverifiable: "Available for select projects", years/systems stats, LA coordinates, fake NEOXR results.
 - About photo and bio text need the owner's own words.
