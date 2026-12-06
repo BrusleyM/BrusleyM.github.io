@@ -2,25 +2,25 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import {
-  deviceCanPlaySequence,
-  loadGridFrames,
-  loadIdleFrames,
-  startPlayer,
-  type CyanCorePlayer,
-} from "@/lib/cyanCorePlayer";
-import { heroSequence, posterPath } from "@/lib/heroSequence";
+import { deviceCanPlaySequence, deviceCanTrackHover, watchReducedMotion } from "@/lib/heroCapabilities.ts";
+import { heroPaths, posterSize } from "@/lib/heroConfig.ts";
+import { fetchHeroManifest, loadGridBitmaps, loadIdleBitmaps } from "@/lib/heroFrameLoader.ts";
+import { startHeroPlayer, type HeroPlayer } from "@/lib/heroPlayer.ts";
+import { renderSizeFor } from "@/lib/heroSequence.ts";
+
+const idleCallbackTimeoutMs = 3000;
+const fallbackDelayMs = 1500;
 
 function afterFirstPaint(task: () => void) {
   if (typeof window.requestIdleCallback === "function") {
-    const handle = window.requestIdleCallback(task, { timeout: 3000 });
+    const handle = window.requestIdleCallback(task, { timeout: idleCallbackTimeoutMs });
     return () => window.cancelIdleCallback(handle);
   }
-  const handle = window.setTimeout(task, 1500);
+  const handle = window.setTimeout(task, fallbackDelayMs);
   return () => window.clearTimeout(handle);
 }
 
-export default function CyanCoreSequence() {
+export default function CyanCoreSequence({ hoverAreaId }: { hoverAreaId: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [playing, setPlaying] = useState(false);
 
@@ -28,48 +28,56 @@ export default function CyanCoreSequence() {
     const canvas = canvasRef.current;
     if (!canvas || !deviceCanPlaySequence()) return;
 
-    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-    let cancelled = false;
-    let player: CyanCorePlayer | null = null;
+    const abort = new AbortController();
+    let player: HeroPlayer | null = null;
 
     const stopPlaying = () => {
-      cancelled = true;
+      abort.abort();
       player?.stop();
       player = null;
       setPlaying(false);
     };
 
     const cancelScheduledLoad = afterFirstPaint(async () => {
-      const idleFrames = await loadIdleFrames();
-      if (cancelled || !idleFrames) return;
-      player = startPlayer(canvas, canvas.closest("section") ?? canvas, idleFrames);
-      setPlaying(true);
-      const gridFrames = await loadGridFrames();
-      if (!cancelled && gridFrames) player.attachGrid(gridFrames);
+      const config = await fetchHeroManifest(abort.signal);
+      if (!config) return;
+      const renderSize = renderSizeFor(config, canvas.clientWidth, window.devicePixelRatio);
+      const idleFrames = await loadIdleBitmaps(config, renderSize, abort.signal);
+      if (!idleFrames) return;
+      player = startHeroPlayer({
+        canvas,
+        hoverArea: document.getElementById(hoverAreaId),
+        config,
+        renderSize,
+        idleFrames,
+        loadGridFrames: deviceCanTrackHover() ? () => loadGridBitmaps(config, renderSize, abort.signal) : null,
+      });
+      setPlaying(player !== null);
     });
 
-    reducedMotion.addEventListener("change", stopPlaying);
+    const unwatchReducedMotion = watchReducedMotion(stopPlaying);
     return () => {
       cancelScheduledLoad();
-      reducedMotion.removeEventListener("change", stopPlaying);
+      unwatchReducedMotion();
       stopPlaying();
     };
-  }, []);
+  }, [hoverAreaId]);
 
   return (
     <>
       <Image
-        src={posterPath}
+        src={heroPaths.poster}
         alt="Futuristic mechanical holographic core glowing cyan"
-        width={heroSequence.size}
-        height={heroSequence.size}
-        priority
+        width={posterSize}
+        height={posterSize}
+        preload
+        fetchPriority="high"
       />
       <canvas
         ref={canvasRef}
         className={playing ? "core-canvas playing" : "core-canvas"}
-        width={heroSequence.size}
-        height={heroSequence.size}
+        width={posterSize}
+        height={posterSize}
         aria-hidden="true"
       />
     </>

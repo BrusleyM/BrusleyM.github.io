@@ -1,14 +1,4 @@
-export const heroSequence = {
-  size: 1200,
-  gridYaw: 9,
-  gridPitch: 5,
-  idleFrames: 60,
-  idleFramesPerSecond: 10,
-  positionRatePerSecond: 8,
-  mixRatePerSecond: 6,
-} as const;
-
-export const posterPath = "/hero/poster.webp";
+import { heroLimits, type HeroSequenceConfig } from "./heroConfig.ts";
 
 export type GridPosition = { yaw: number; pitch: number };
 
@@ -16,10 +6,17 @@ export type FrameLayer = { yaw: number; pitch: number; alpha: number };
 
 const minimumLayerWeight = 0.001;
 
-export const centreGridPosition: GridPosition = {
-  yaw: (heroSequence.gridYaw - 1) / 2,
-  pitch: (heroSequence.gridPitch - 1) / 2,
-};
+function clamp(value: number, low: number, high: number) {
+  return Math.min(high, Math.max(low, value));
+}
+
+function finiteOrZero(value: number) {
+  return Number.isFinite(value) ? value : 0;
+}
+
+export function centreGridPosition(config: HeroSequenceConfig): GridPosition {
+  return { yaw: (config.gridYaw - 1) / 2, pitch: (config.gridPitch - 1) / 2 };
+}
 
 export function gridFramePath(pitch: number, yaw: number) {
   return `/hero/grid/g_${pitch}_${yaw}.webp`;
@@ -29,39 +26,40 @@ export function idleFramePath(index: number) {
   return `/hero/idle/i_${String(index).padStart(3, "0")}.webp`;
 }
 
-function clamp(value: number, low: number, high: number) {
-  return Math.min(high, Math.max(low, value));
+export function idleFramePaths(config: HeroSequenceConfig) {
+  return Array.from({ length: config.idleFrames }, (_, index) => idleFramePath(index));
 }
 
-export function pointerToGridPosition(normalizedX: number, normalizedY: number): GridPosition {
-  const x = clamp(normalizedX, -1, 1);
-  const y = clamp(normalizedY, -1, 1);
+export function gridFramePaths(config: HeroSequenceConfig) {
+  return Array.from({ length: config.gridPitch }, (_, pitch) =>
+    Array.from({ length: config.gridYaw }, (_, yaw) => gridFramePath(pitch, yaw)),
+  ).flat();
+}
+
+export function pointerToGridPosition(config: HeroSequenceConfig, normalizedX: number, normalizedY: number): GridPosition {
+  const x = clamp(finiteOrZero(normalizedX), -1, 1);
+  const y = clamp(finiteOrZero(normalizedY), -1, 1);
   return {
-    yaw: ((x + 1) / 2) * (heroSequence.gridYaw - 1),
-    pitch: ((y + 1) / 2) * (heroSequence.gridPitch - 1),
+    yaw: ((x + 1) / 2) * (config.gridYaw - 1),
+    pitch: ((y + 1) / 2) * (config.gridPitch - 1),
   };
 }
 
-export function approach(current: number, target: number, ratePerSecond: number, elapsedSeconds: number) {
-  return target + (current - target) * Math.exp(-ratePerSecond * elapsedSeconds);
+export function idleFrameIndex(config: HeroSequenceConfig, idleSeconds: number, framesPerSecond: number) {
+  return Math.floor(idleSeconds * framesPerSecond) % config.idleFrames;
 }
 
-export function approachGridPosition(current: GridPosition, target: GridPosition, elapsedSeconds: number): GridPosition {
-  return {
-    yaw: approach(current.yaw, target.yaw, heroSequence.positionRatePerSecond, elapsedSeconds),
-    pitch: approach(current.pitch, target.pitch, heroSequence.positionRatePerSecond, elapsedSeconds),
-  };
+export function renderSizeFor(config: HeroSequenceConfig, displayWidthCssPixels: number, devicePixelRatio: number) {
+  const ratio = clamp(finiteOrZero(devicePixelRatio) || 1, 1, heroLimits.maxPixelRatio);
+  const wanted = Math.ceil(finiteOrZero(displayWidthCssPixels) * ratio);
+  return clamp(wanted > 0 ? wanted : config.width, 1, config.width);
 }
 
-export function idleFrameIndex(elapsedSeconds: number) {
-  return Math.floor(elapsedSeconds * heroSequence.idleFramesPerSecond) % heroSequence.idleFrames;
-}
-
-export function blendLayers(position: GridPosition): FrameLayer[] {
-  const lastYaw = heroSequence.gridYaw - 1;
-  const lastPitch = heroSequence.gridPitch - 1;
-  const yaw = clamp(position.yaw, 0, lastYaw);
-  const pitch = clamp(position.pitch, 0, lastPitch);
+export function blendLayers(config: HeroSequenceConfig, position: GridPosition): FrameLayer[] {
+  const lastYaw = config.gridYaw - 1;
+  const lastPitch = config.gridPitch - 1;
+  const yaw = clamp(finiteOrZero(position.yaw), 0, lastYaw);
+  const pitch = clamp(finiteOrZero(position.pitch), 0, lastPitch);
   const yawLow = Math.min(Math.floor(yaw), lastYaw);
   const pitchLow = Math.min(Math.floor(pitch), lastPitch);
   const yawHigh = Math.min(yawLow + 1, lastYaw);
@@ -83,4 +81,15 @@ export function blendLayers(position: GridPosition): FrameLayer[] {
     accumulated += layer.weight;
     return { yaw: layer.yaw, pitch: layer.pitch, alpha: layer.weight / accumulated };
   });
+}
+
+export function layerWeights(layers: FrameLayer[]) {
+  const weights = new Map<string, number>();
+  let remaining = 1;
+  for (let index = layers.length - 1; index >= 0; index -= 1) {
+    const layer = layers[index];
+    weights.set(`${layer.pitch}_${layer.yaw}`, remaining * layer.alpha);
+    remaining *= 1 - layer.alpha;
+  }
+  return weights;
 }

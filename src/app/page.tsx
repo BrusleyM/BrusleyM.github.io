@@ -1,5 +1,5 @@
 import Link from "next/link";
-import CyanCoreSequence from "@/components/CyanCoreSequence";
+import CyanCoreSequence from "@/components/CyanCoreSequence.tsx";
 import { ContactForm } from "@/components/ContactForm";
 import { Footer } from "@/components/Footer";
 import { Arrow, Chevron, Lock } from "@/components/Icons";
@@ -43,7 +43,7 @@ export default function HomePage() {
             <div className="corner top-right" />
             <div className="corner bottom-left" />
             <div className="corner bottom-right" />
-            <CyanCoreSequence />
+            <CyanCoreSequence hoverAreaId="home" />
             <div className="core-label">
               <span>Cyan Core</span>
               <small>Real-time systems / 001</small>
