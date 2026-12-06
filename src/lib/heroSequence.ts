@@ -36,23 +36,22 @@ export function gridFramePaths(config: HeroSequenceConfig) {
   ).flat();
 }
 
-export function pointerToViewAngles(config: HeroSequenceConfig, normalizedX: number, normalizedY: number) {
-  return {
-    yawDeg: clamp(finiteOrZero(normalizedX), -1, 1) * config.yawRangeDeg,
-    pitchDeg: clamp(finiteOrZero(normalizedY), -1, 1) * config.pitchRangeDeg,
-  };
-}
-
 export function pointerToGridPosition(config: HeroSequenceConfig, normalizedX: number, normalizedY: number): GridPosition {
-  const { yawDeg, pitchDeg } = pointerToViewAngles(config, normalizedX, normalizedY);
+  const x = clamp(finiteOrZero(normalizedX), -1, 1);
+  const y = clamp(finiteOrZero(normalizedY), -1, 1);
   return {
-    yaw: ((yawDeg + config.yawRangeDeg) / (2 * config.yawRangeDeg)) * (config.gridYaw - 1),
-    pitch: ((pitchDeg + config.pitchRangeDeg) / (2 * config.pitchRangeDeg)) * (config.gridPitch - 1),
+    yaw: ((x + 1) / 2) * (config.gridYaw - 1),
+    pitch: ((y + 1) / 2) * (config.gridPitch - 1),
   };
 }
 
 export function idleFrameIndex(config: HeroSequenceConfig, idleSeconds: number, framesPerSecond: number) {
   return Math.floor(idleSeconds * framesPerSecond) % config.idleFrames;
+}
+
+function budgetSize(config: HeroSequenceConfig, includeGrid: boolean) {
+  const frameCount = config.idleFrames + (includeGrid ? config.gridYaw * config.gridPitch : 0);
+  return Math.floor(Math.sqrt(heroLimits.maxDecodedBytes / (heroLimits.bytesPerPixel * frameCount)));
 }
 
 export function renderSizeFor(
@@ -63,9 +62,21 @@ export function renderSizeFor(
 ) {
   const ratio = clamp(finiteOrZero(devicePixelRatio) || 1, 1, heroLimits.maxPixelRatio);
   const wanted = Math.ceil(finiteOrZero(displayWidthCssPixels) * ratio);
-  const frameCount = config.idleFrames + (includeGrid ? config.gridYaw * config.gridPitch : 0);
-  const budgetSize = Math.floor(Math.sqrt(heroLimits.maxDecodedBytes / (heroLimits.bytesPerPixel * frameCount)));
-  return clamp(wanted > 0 ? wanted : config.width, 1, Math.max(1, Math.min(config.width, budgetSize)));
+  return clamp(wanted > 0 ? wanted : config.width, 1, Math.max(1, Math.min(config.width, budgetSize(config, includeGrid))));
+}
+
+export type RenderPlan = { size: number; includeGrid: boolean };
+
+export function planRender(
+  config: HeroSequenceConfig,
+  displayWidthCssPixels: number,
+  devicePixelRatio: number,
+  hoverCapable: boolean,
+): RenderPlan | null {
+  const candidates = hoverCapable ? [true, false] : [false];
+  const includeGrid = candidates.find((withGrid) => budgetSize(config, withGrid) >= heroLimits.minRenderSize);
+  if (includeGrid === undefined) return null;
+  return { size: renderSizeFor(config, displayWidthCssPixels, devicePixelRatio, includeGrid), includeGrid };
 }
 
 export function blendLayers(config: HeroSequenceConfig, position: GridPosition): FrameLayer[] {

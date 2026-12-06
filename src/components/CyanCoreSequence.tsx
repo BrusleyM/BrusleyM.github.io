@@ -6,7 +6,7 @@ import { deviceCanPlaySequence, deviceCanTrackHover, watchReducedMotion } from "
 import { heroPaths, posterSize } from "@/lib/heroConfig";
 import { fetchHeroManifest, loadGridBitmaps, loadIdleBitmaps } from "@/lib/heroFrameLoader";
 import { startHeroPlayer, type HeroPlayer } from "@/lib/heroPlayer";
-import { renderSizeFor } from "@/lib/heroSequence";
+import { planRender } from "@/lib/heroSequence";
 
 const idleCallbackTimeoutMs = 3000;
 const fallbackDelayMs = 1500;
@@ -41,8 +41,9 @@ export default function CyanCoreSequence({ hoverAreaId }: { hoverAreaId: string 
     const cancelScheduledLoad = afterFirstPaint(async () => {
       const config = await fetchHeroManifest(abort.signal);
       if (!config) return;
-      const hoverCapable = deviceCanTrackHover();
-      const renderSize = renderSizeFor(config, canvas.clientWidth, window.devicePixelRatio, hoverCapable);
+      const plan = planRender(config, canvas.clientWidth, window.devicePixelRatio, deviceCanTrackHover());
+      if (!plan) return;
+      const renderSize = plan.size;
       const idleFrames = await loadIdleBitmaps(config, renderSize, abort.signal);
       if (!idleFrames) return;
       player = startHeroPlayer({
@@ -51,7 +52,7 @@ export default function CyanCoreSequence({ hoverAreaId }: { hoverAreaId: string 
         config,
         renderSize,
         idleFrames,
-        loadGridFrames: hoverCapable ? () => loadGridBitmaps(config, renderSize, abort.signal) : null,
+        loadGridFrames: plan.includeGrid ? () => loadGridBitmaps(config, renderSize, abort.signal) : null,
       });
       setPlaying(player !== null);
     });

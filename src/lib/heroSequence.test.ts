@@ -10,7 +10,7 @@ import {
   idleFramePath,
   idleFramePaths,
   pointerToGridPosition,
-  pointerToViewAngles,
+  planRender,
   renderSizeFor,
 } from "./heroSequence.ts";
 import { testConfig } from "./testConfig.ts";
@@ -104,18 +104,6 @@ test("an unmeasurable display falls back to the largest size the budget allows",
   assert.equal(renderSizeFor(testConfig, Number.NaN, Number.NaN, false), 790);
 });
 
-test("the pointer maps to view angles within the manifest ranges", () => {
-  assert.deepEqual(pointerToViewAngles(testConfig, 1, -1), { yawDeg: 15, pitchDeg: -8 });
-  assert.deepEqual(pointerToViewAngles(testConfig, 0, 0), { yawDeg: 0, pitchDeg: 0 });
-  assert.deepEqual(pointerToViewAngles(testConfig, 9, 9), { yawDeg: 15, pitchDeg: 8 });
-});
-
-test("a different angle range still spans the whole grid", () => {
-  const wide = { ...testConfig, yawRangeDeg: 40, pitchRangeDeg: 20 };
-  assert.deepEqual(pointerToGridPosition(wide, 1, 1), { yaw: 8, pitch: 4 });
-  assert.deepEqual(pointerToGridPosition(wide, -1, -1), { yaw: 0, pitch: 0 });
-});
-
 test("a large manifest shrinks the render size to stay within the decoded byte budget", () => {
   const large = { ...testConfig, width: 4000, height: 4000, idleFrames: 100, gridYaw: 15, gridPitch: 15 };
   const size = renderSizeFor(large, 3000, 1.5, true);
@@ -128,7 +116,22 @@ test("the grid frames only count toward the budget on hover-capable devices", ()
   assert.ok(renderSizeFor(large, 3000, 1.5, false) > renderSizeFor(large, 3000, 1.5, true));
 });
 
-test("the render size is never below one pixel even for an absurd manifest", () => {
+test("a hover-capable device with a normal manifest plans the grid at a budgeted size", () => {
+  assert.deepEqual(planRender(testConfig, 500, 1, true), { size: 500, includeGrid: true });
+  assert.equal(planRender(testConfig, 500, 2, true)?.size, 597);
+});
+
+test("a device without hover never plans the grid", () => {
+  assert.equal(planRender(testConfig, 500, 1, false)?.includeGrid, false);
+});
+
+test("a hover-capable device falls back to idle only when the grid would shrink frames below the minimum", () => {
+  const heavyGrid = { ...testConfig, gridYaw: 20, gridPitch: 17 };
+  assert.equal(planRender(heavyGrid, 500, 1, true)?.includeGrid, false);
+});
+
+test("a manifest too heavy even for idle frames plans nothing so the poster stays", () => {
   const absurd = { ...testConfig, idleFrames: 1_000_000_000 };
-  assert.equal(renderSizeFor(absurd, 500, 1, true), 1);
+  assert.equal(planRender(absurd, 500, 1, true), null);
+  assert.equal(planRender(absurd, 500, 1, false), null);
 });
