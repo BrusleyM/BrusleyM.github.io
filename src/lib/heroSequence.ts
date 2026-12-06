@@ -36,12 +36,18 @@ export function gridFramePaths(config: HeroSequenceConfig) {
   ).flat();
 }
 
-export function pointerToGridPosition(config: HeroSequenceConfig, normalizedX: number, normalizedY: number): GridPosition {
-  const x = clamp(finiteOrZero(normalizedX), -1, 1);
-  const y = clamp(finiteOrZero(normalizedY), -1, 1);
+export function pointerToViewAngles(config: HeroSequenceConfig, normalizedX: number, normalizedY: number) {
   return {
-    yaw: ((x + 1) / 2) * (config.gridYaw - 1),
-    pitch: ((y + 1) / 2) * (config.gridPitch - 1),
+    yawDeg: clamp(finiteOrZero(normalizedX), -1, 1) * config.yawRangeDeg,
+    pitchDeg: clamp(finiteOrZero(normalizedY), -1, 1) * config.pitchRangeDeg,
+  };
+}
+
+export function pointerToGridPosition(config: HeroSequenceConfig, normalizedX: number, normalizedY: number): GridPosition {
+  const { yawDeg, pitchDeg } = pointerToViewAngles(config, normalizedX, normalizedY);
+  return {
+    yaw: ((yawDeg + config.yawRangeDeg) / (2 * config.yawRangeDeg)) * (config.gridYaw - 1),
+    pitch: ((pitchDeg + config.pitchRangeDeg) / (2 * config.pitchRangeDeg)) * (config.gridPitch - 1),
   };
 }
 
@@ -49,10 +55,17 @@ export function idleFrameIndex(config: HeroSequenceConfig, idleSeconds: number, 
   return Math.floor(idleSeconds * framesPerSecond) % config.idleFrames;
 }
 
-export function renderSizeFor(config: HeroSequenceConfig, displayWidthCssPixels: number, devicePixelRatio: number) {
+export function renderSizeFor(
+  config: HeroSequenceConfig,
+  displayWidthCssPixels: number,
+  devicePixelRatio: number,
+  includeGrid: boolean,
+) {
   const ratio = clamp(finiteOrZero(devicePixelRatio) || 1, 1, heroLimits.maxPixelRatio);
   const wanted = Math.ceil(finiteOrZero(displayWidthCssPixels) * ratio);
-  return clamp(wanted > 0 ? wanted : config.width, 1, config.width);
+  const frameCount = config.idleFrames + (includeGrid ? config.gridYaw * config.gridPitch : 0);
+  const budgetSize = Math.floor(Math.sqrt(heroLimits.maxDecodedBytes / (heroLimits.bytesPerPixel * frameCount)));
+  return clamp(wanted > 0 ? wanted : config.width, 1, Math.max(1, Math.min(config.width, budgetSize)));
 }
 
 export function blendLayers(config: HeroSequenceConfig, position: GridPosition): FrameLayer[] {
@@ -81,15 +94,4 @@ export function blendLayers(config: HeroSequenceConfig, position: GridPosition):
     accumulated += layer.weight;
     return { yaw: layer.yaw, pitch: layer.pitch, alpha: layer.weight / accumulated };
   });
-}
-
-export function layerWeights(layers: FrameLayer[]) {
-  const weights = new Map<string, number>();
-  let remaining = 1;
-  for (let index = layers.length - 1; index >= 0; index -= 1) {
-    const layer = layers[index];
-    weights.set(`${layer.pitch}_${layer.yaw}`, remaining * layer.alpha);
-    remaining *= 1 - layer.alpha;
-  }
-  return weights;
 }

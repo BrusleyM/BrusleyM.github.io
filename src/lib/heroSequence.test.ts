@@ -2,17 +2,29 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   blendLayers,
+  type FrameLayer,
   centreGridPosition,
   gridFramePath,
   gridFramePaths,
   idleFrameIndex,
   idleFramePath,
   idleFramePaths,
-  layerWeights,
   pointerToGridPosition,
+  pointerToViewAngles,
   renderSizeFor,
 } from "./heroSequence.ts";
 import { testConfig } from "./testConfig.ts";
+
+function layerWeights(layers: FrameLayer[]) {
+  const weights = new Map<string, number>();
+  let remaining = 1;
+  for (let index = layers.length - 1; index >= 0; index -= 1) {
+    const layer = layers[index];
+    weights.set(`${layer.pitch}_${layer.yaw}`, remaining * layer.alpha);
+    remaining *= 1 - layer.alpha;
+  }
+  return weights;
+}
 
 test("the pointer in the middle of the frame maps to the centre grid frame", () => {
   assert.deepEqual(centreGridPosition(testConfig), { yaw: 4, pitch: 2 });
@@ -81,13 +93,42 @@ test("frame paths follow the file contract", () => {
   assert.equal(gridFramePaths(testConfig).length, 45);
 });
 
-test("the render size follows the display size and pixel ratio but never exceeds the source", () => {
-  assert.equal(renderSizeFor(testConfig, 500, 1), 500);
-  assert.equal(renderSizeFor(testConfig, 500, 2), 750);
-  assert.equal(renderSizeFor(testConfig, 2000, 1), 1200);
+test("the render size follows the display size and pixel ratio but never exceeds the source or the byte budget", () => {
+  assert.equal(renderSizeFor(testConfig, 500, 1, true), 500);
+  assert.equal(renderSizeFor(testConfig, 500, 2, true), 597);
+  assert.equal(renderSizeFor(testConfig, 2000, 1, false), 790);
 });
 
-test("an unmeasurable display falls back to the source size", () => {
-  assert.equal(renderSizeFor(testConfig, 0, 1), 1200);
-  assert.equal(renderSizeFor(testConfig, Number.NaN, Number.NaN), 1200);
+test("an unmeasurable display falls back to the largest size the budget allows", () => {
+  assert.equal(renderSizeFor(testConfig, 0, 1, false), 790);
+  assert.equal(renderSizeFor(testConfig, Number.NaN, Number.NaN, false), 790);
+});
+
+test("the pointer maps to view angles within the manifest ranges", () => {
+  assert.deepEqual(pointerToViewAngles(testConfig, 1, -1), { yawDeg: 15, pitchDeg: -8 });
+  assert.deepEqual(pointerToViewAngles(testConfig, 0, 0), { yawDeg: 0, pitchDeg: 0 });
+  assert.deepEqual(pointerToViewAngles(testConfig, 9, 9), { yawDeg: 15, pitchDeg: 8 });
+});
+
+test("a different angle range still spans the whole grid", () => {
+  const wide = { ...testConfig, yawRangeDeg: 40, pitchRangeDeg: 20 };
+  assert.deepEqual(pointerToGridPosition(wide, 1, 1), { yaw: 8, pitch: 4 });
+  assert.deepEqual(pointerToGridPosition(wide, -1, -1), { yaw: 0, pitch: 0 });
+});
+
+test("a large manifest shrinks the render size to stay within the decoded byte budget", () => {
+  const large = { ...testConfig, width: 4000, height: 4000, idleFrames: 100, gridYaw: 15, gridPitch: 15 };
+  const size = renderSizeFor(large, 3000, 1.5, true);
+  assert.ok(size < 4000);
+  assert.ok(size * size * 4 * (100 + 225) <= 150_000_000);
+});
+
+test("the grid frames only count toward the budget on hover-capable devices", () => {
+  const large = { ...testConfig, width: 4000, height: 4000, idleFrames: 100, gridYaw: 15, gridPitch: 15 };
+  assert.ok(renderSizeFor(large, 3000, 1.5, false) > renderSizeFor(large, 3000, 1.5, true));
+});
+
+test("the render size is never below one pixel even for an absurd manifest", () => {
+  const absurd = { ...testConfig, idleFrames: 1_000_000_000 };
+  assert.equal(renderSizeFor(absurd, 500, 1, true), 1);
 });

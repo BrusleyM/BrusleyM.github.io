@@ -8,3 +8,5 @@
 - Fallohide / Heart, Fortune & Power is unreleased and confidential: show only as the anonymised "confidential XR project".
 - Removed from the Figma design as unverifiable: "Available for select projects", years/systems stats, LA coordinates, fake NEOXR results.
 - About photo and bio text need the owner's own words.
+- Hero sequence: the render size is chosen once at load, so a later device pixel ratio or breakpoint change keeps the old size (accepted limitation).
+- Hero sequence: capability checks (reduced motion, hover) run at load; only a switch to reduced motion stops playback at runtime, other changes need a reload (accepted limitation).

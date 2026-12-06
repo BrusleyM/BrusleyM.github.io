@@ -2,11 +2,11 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { deviceCanPlaySequence, deviceCanTrackHover, watchReducedMotion } from "@/lib/heroCapabilities.ts";
-import { heroPaths, posterSize } from "@/lib/heroConfig.ts";
-import { fetchHeroManifest, loadGridBitmaps, loadIdleBitmaps } from "@/lib/heroFrameLoader.ts";
-import { startHeroPlayer, type HeroPlayer } from "@/lib/heroPlayer.ts";
-import { renderSizeFor } from "@/lib/heroSequence.ts";
+import { deviceCanPlaySequence, deviceCanTrackHover, watchReducedMotion } from "@/lib/heroCapabilities";
+import { heroPaths, posterSize } from "@/lib/heroConfig";
+import { fetchHeroManifest, loadGridBitmaps, loadIdleBitmaps } from "@/lib/heroFrameLoader";
+import { startHeroPlayer, type HeroPlayer } from "@/lib/heroPlayer";
+import { renderSizeFor } from "@/lib/heroSequence";
 
 const idleCallbackTimeoutMs = 3000;
 const fallbackDelayMs = 1500;
@@ -41,7 +41,8 @@ export default function CyanCoreSequence({ hoverAreaId }: { hoverAreaId: string 
     const cancelScheduledLoad = afterFirstPaint(async () => {
       const config = await fetchHeroManifest(abort.signal);
       if (!config) return;
-      const renderSize = renderSizeFor(config, canvas.clientWidth, window.devicePixelRatio);
+      const hoverCapable = deviceCanTrackHover();
+      const renderSize = renderSizeFor(config, canvas.clientWidth, window.devicePixelRatio, hoverCapable);
       const idleFrames = await loadIdleBitmaps(config, renderSize, abort.signal);
       if (!idleFrames) return;
       player = startHeroPlayer({
@@ -50,7 +51,7 @@ export default function CyanCoreSequence({ hoverAreaId }: { hoverAreaId: string 
         config,
         renderSize,
         idleFrames,
-        loadGridFrames: deviceCanTrackHover() ? () => loadGridBitmaps(config, renderSize, abort.signal) : null,
+        loadGridFrames: hoverCapable ? () => loadGridBitmaps(config, renderSize, abort.signal) : null,
       });
       setPlaying(player !== null);
     });

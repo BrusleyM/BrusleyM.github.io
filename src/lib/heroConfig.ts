@@ -25,6 +25,8 @@ export const heroMotion = {
 
 export const heroLimits = {
   maxFrameCount: 400,
+  maxDecodedBytes: 150_000_000,
+  bytesPerPixel: 4,
   maxPixelRatio: 1.5,
   loadConcurrency: 6,
   lowMemoryGigabytes: 4,

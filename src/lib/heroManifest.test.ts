@@ -13,6 +13,10 @@ test("a missing or non-object manifest is rejected", () => {
   assert.equal(parseHeroManifest(undefined), null);
 });
 
+test("a manifest with non-square frames is rejected", () => {
+  assert.equal(parseHeroManifest({ ...testConfig, height: 800 }), null);
+});
+
 test("a manifest missing a field is rejected", () => {
   assert.equal(parseHeroManifest({ ...testConfig, idleFrames: undefined }), null);
 });

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import CyanCoreSequence from "@/components/CyanCoreSequence.tsx";
+import CyanCoreSequence from "@/components/CyanCoreSequence";
 import { ContactForm } from "@/components/ContactForm";
 import { Footer } from "@/components/Footer";
 import { Arrow, Chevron, Lock } from "@/components/Icons";
