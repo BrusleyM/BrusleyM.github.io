@@ -1,9 +1,10 @@
 # Open gaps
 
 - Pages cannot publish from a private repo on a free plan: make BrusleyM/BrusleyM.github.io public or confirm a paid plan, then set Settings > Pages > Source to GitHub Actions.
-- Figma designs pending; build the UI from them.
-- CYAN CORE: model in Blender, render yaw x pitch frame grid plus idle loop, export WebP, add canvas sequence player.
-- Case-study media: screenshots or clips for DAK, SasimIT, African Technopreneurs (Actom 360 walkthrough), NEOXR AR Showroom, Ping-Pong VR, Framework.
-- Fallohide / Heart, Fortune & Power is unreleased and confidential: show only as an anonymised "confidential XR project", no title or story details.
-- Contact form: static hosting has no server, so use an external form service; choose one.
-- CV file and photo needed in public/.
+- site.ts: email, linkedin and formEndpoint are empty, so those links and the contact form are hidden until filled. With only an email the form opens a mailto draft; with a form service endpoint it posts there.
+- Hero image is the Figma Make placeholder. Replace with the Blender CYAN CORE render; add the image-sequence player after that.
+- All TechnicalVisual blocks are placeholders: need screenshots or clips for DAK, SasimIT, African Technopreneurs (Actom 360 walkthrough), NEOXR, Ping-Pong VR, Framework.
+- Only NEOXR has a case study, and it carries no role, timeline, challenges or results because none were verified. Add real ones, then Ping-Pong VR and Framework case studies.
+- Fallohide / Heart, Fortune & Power is unreleased and confidential: show only as the anonymised "confidential XR project".
+- Removed from the Figma design as unverifiable: "Available for select projects", years/systems stats, LA coordinates, fake NEOXR results.
+- About photo and bio text need the owner's own words.
