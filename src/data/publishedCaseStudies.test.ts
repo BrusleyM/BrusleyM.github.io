@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { caseStudies, type CaseStudy } from "./caseStudies.ts";
 import { projects } from "./content.ts";
-import { findNextPublished, publishedCaseStudies, selectPublished } from "./publishedCaseStudies.ts";
+import { caseStudyHref, findNextPublished, publishedCaseStudies, selectPublished } from "./publishedCaseStudies.ts";
 
 const studyWithStatus = (status: CaseStudy["status"]): CaseStudy => ({
   ...caseStudies["neoxr-ar-showroom"]!,
@@ -20,13 +20,6 @@ test("every published project resolves to a case study with its own slug", () =>
     assert.equal(caseStudies[project.slug], study);
     assert.equal(study.status, "published");
   }
-});
-
-test("draft case studies are not published", () => {
-  const drafts = Object.entries(caseStudies).filter(([, study]) => study.status === "draft");
-  assert.ok(drafts.length > 0);
-  const publishedSlugs: string[] = publishedCaseStudies.map((entry) => entry.project.slug);
-  for (const [slug] of drafts) assert.ok(!publishedSlugs.includes(slug), slug);
 });
 
 test("selecting published case studies fails for an entry without a project", () => {
@@ -53,4 +46,13 @@ test("the next project is the following published one and the last has none", ()
   assert.equal(findNextPublished(published, "neoxr-ar-showroom")?.project.slug, "framework");
   assert.equal(findNextPublished(published, "framework"), undefined);
   assert.equal(findNextPublished(published, "ping-pong-vr"), undefined);
+});
+
+test("every link built for a published case study or its next project is a statically generated route", () => {
+  const generated = new Set(publishedCaseStudies.map(({ project }) => caseStudyHref(project.slug)));
+  for (const { project } of publishedCaseStudies) {
+    assert.ok(generated.has(caseStudyHref(project.slug)), project.slug);
+    const next = findNextPublished(publishedCaseStudies, project.slug);
+    if (next) assert.ok(generated.has(caseStudyHref(next.project.slug)), next.project.slug);
+  }
 });

@@ -4,7 +4,7 @@ import { Footer } from "@/components/Footer";
 import { Arrow } from "@/components/Icons";
 import { Nav } from "@/components/Nav";
 import { Chips, SectionTitle, TechnicalVisual } from "@/components/Parts";
-import { findNextPublished, publishedCaseStudies } from "@/data/publishedCaseStudies";
+import { caseStudyHref, findNextPublished, publishedCaseStudies } from "@/data/publishedCaseStudies";
 
 export function generateStaticParams() {
   return publishedCaseStudies.map(({ project }) => ({ slug: project.slug }));
@@ -122,7 +122,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/projects/[sl
         <section className="next-project">
           <div className="wrap">
             <p className="eyebrow">{next ? `Next Project / ${next.project.no}` : "More work"}</p>
-            <Link href={next ? `/projects/${next.project.slug}/` : "/#projects"}>
+            <Link href={next ? caseStudyHref(next.project.slug) : "/#projects"}>
               {next ? next.project.name : "All projects"} <Arrow />
             </Link>
             {next && <p>{next.project.label}</p>}

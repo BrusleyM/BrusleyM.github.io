@@ -27,6 +27,8 @@ export function findNextPublished(
   return index < 0 ? undefined : published[index + 1];
 }
 
+export const caseStudyHref = (slug: string) => `/projects/${slug}/`;
+
 export const publishedCaseStudies = selectPublished(projects, caseStudies);
 
 export const publishedSlugs: ReadonlySet<string> = new Set(

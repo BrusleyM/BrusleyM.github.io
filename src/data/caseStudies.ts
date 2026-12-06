@@ -90,7 +90,7 @@ export const caseStudies: Partial<Record<ProjectSlug, CaseStudy>> = {
     objectivesTitle: "What it provides.",
     objectives: [
       ["Plain C# runner", "The sequence runner has no engine references; the caller supplies the time, so it can be driven from tests."],
-      ["Steps finish on events", "Steps finish on events and conditions; the caller drives time."],
+      ["Steps finish on events", "Steps finish on events and conditions, and a sequence can be skipped, rewound, paused, restarted or cancelled."],
       ["Used in two places", "A forklift training scene with a pre-use check, lockout and tagout, and operation sections, and the Ping-Pong VR tutorial."],
     ],
     architectureTitle: "Layers of the packages.",
