@@ -4,21 +4,20 @@ import { Footer } from "@/components/Footer";
 import { Arrow } from "@/components/Icons";
 import { Nav } from "@/components/Nav";
 import { Chips, SectionTitle, TechnicalVisual } from "@/components/Parts";
-import { caseStudies } from "@/data/caseStudies";
-import { projects } from "@/data/content";
+import { findNextPublished, publishedCaseStudies } from "@/data/publishedCaseStudies";
 
 export function generateStaticParams() {
-  return Object.keys(caseStudies).map((slug) => ({ slug }));
+  return publishedCaseStudies.map(({ project }) => ({ slug: project.slug }));
 }
 
 export const dynamicParams = false;
 
 export default async function CaseStudyPage({ params }: PageProps<"/projects/[slug]">) {
   const { slug } = await params;
-  const study = caseStudies[slug];
-  const project = projects.find((item) => item.slug === slug);
-  if (!study || !project) notFound();
-  const next = projects.find((item) => item.slug === study.nextSlug);
+  const entry = publishedCaseStudies.find((item) => item.project.slug === slug);
+  if (!entry) notFound();
+  const { project, study } = entry;
+  const next = findNextPublished(publishedCaseStudies, slug);
 
   return (
     <>
@@ -67,7 +66,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/projects/[sl
         </section>
 
         <section className="case-section wrap">
-          <SectionTitle eyebrow="03 / Objectives" title="A clear system of outcomes." />
+          <SectionTitle eyebrow="03 / Objectives" title={study.objectivesTitle} />
           <div className="objective-grid">
             {study.objectives.map(([title, text], i) => (
               <div key={title}>
@@ -80,7 +79,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/projects/[sl
         </section>
 
         <section className="case-section wrap architecture">
-          <SectionTitle eyebrow="04 / Architecture" title="From interaction to insight." />
+          <SectionTitle eyebrow="04 / Architecture" title={study.architectureTitle} />
           <div className="architecture-diagram">
             {study.architecture.map(([name, stack], i) => (
               <div key={name} style={{ display: "contents" }}>
@@ -97,18 +96,22 @@ export default async function CaseStudyPage({ params }: PageProps<"/projects/[sl
 
         <section className="case-dark">
           <div className="wrap role-grid">
-            <div>
-              <p className="eyebrow">05 / My Role</p>
-              <h2>End-to-end XR engineering.</h2>
-            </div>
-            <div className="role-list">
-              {study.role.map((item, i) => (
-                <p key={item}>
-                  <span>0{i + 1}</span>
-                  {item}
-                </p>
-              ))}
-            </div>
+            {study.role && (
+              <>
+                <div>
+                  <p className="eyebrow">05 / My Role</p>
+                  <h2>{study.role.title}</h2>
+                </div>
+                <div className="role-list">
+                  {study.role.items.map((item, i) => (
+                    <p key={item}>
+                      <span>0{i + 1}</span>
+                      {item}
+                    </p>
+                  ))}
+                </div>
+              </>
+            )}
             <div className="tech-block">
               <p className="eyebrow">Technologies</p>
               <Chips tags={study.technologies} />
@@ -116,17 +119,15 @@ export default async function CaseStudyPage({ params }: PageProps<"/projects/[sl
           </div>
         </section>
 
-        {next && (
-          <section className="next-project">
-            <div className="wrap">
-              <p className="eyebrow">Next Project / {next.no}</p>
-              <Link href="/#projects">
-                {next.name} <Arrow />
-              </Link>
-              <p>{next.label}</p>
-            </div>
-          </section>
-        )}
+        <section className="next-project">
+          <div className="wrap">
+            <p className="eyebrow">{next ? `Next Project / ${next.project.no}` : "More work"}</p>
+            <Link href={next ? `/projects/${next.project.slug}/` : "/#projects"}>
+              {next ? next.project.name : "All projects"} <Arrow />
+            </Link>
+            {next && <p>{next.project.label}</p>}
+          </div>
+        </section>
       </main>
       <Footer />
     </>
