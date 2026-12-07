@@ -662,6 +662,10 @@ textarea:focus-visible,
 
 .car { background: radial-gradient(ellipse at 52% 55%, #19364a, #0d1721 44%, #070a10 75%); }
 
+.cover {
+  display: block;
+}
+
 .cover img {
   width: 100%;
 }

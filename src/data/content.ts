@@ -1,4 +1,4 @@
-export type Visual = "car";
+export type PlaceholderVisual = "car";
 
 export type Cover = { src: string; srcSet: string; width: number; height: number; alt: string };
 
@@ -92,7 +92,7 @@ type ProjectCard = {
   label: string;
   text: string;
   tags: readonly string[];
-  media: Cover | Visual;
+  media: Cover | PlaceholderVisual;
 };
 
 export const projects = [

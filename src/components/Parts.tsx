@@ -1,15 +1,34 @@
 import type { ReactNode } from "react";
-import type { Cover, Visual } from "@/data/content";
+import type { Cover, PlaceholderVisual } from "@/data/content";
 
-const coverSizes = "(max-width: 900px) 100vw, 660px";
+const coverPlacements = {
+  card: { sizes: "(max-width: 900px) calc(100vw - 40px), 670px", loading: "lazy" },
+  hero: { sizes: "(max-width: 900px) calc(100vw - 40px), 1280px", loading: "eager", fetchPriority: "high" },
+} as const;
 
-export function CardMedia({ media, label }: { media: Cover | Visual; label: string }) {
+export function CardMedia({
+  media,
+  label,
+  placement = "card",
+}: {
+  media: Cover | PlaceholderVisual;
+  label: string;
+  placement?: keyof typeof coverPlacements;
+}) {
   if (typeof media === "string") {
     return <TechnicalVisual type={media} label={label} />;
   }
   return (
     <picture className="cover">
-      <img {...media} sizes={coverSizes} alt={media.alt} loading="lazy" decoding="async" />
+      <img
+        src={media.src}
+        srcSet={media.srcSet}
+        width={media.width}
+        height={media.height}
+        alt={media.alt}
+        decoding="async"
+        {...coverPlacements[placement]}
+      />
     </picture>
   );
 }
