@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { Cover, PlaceholderVisual } from "@/data/content";
+import type { Cover } from "@/data/content";
 
 const coverPlacements = {
   card: { sizes: "(max-width: 900px) calc(100vw - 40px), 670px", loading: "lazy" },
@@ -8,16 +8,11 @@ const coverPlacements = {
 
 export function CardMedia({
   media,
-  label,
   placement = "card",
 }: {
-  media: Cover | PlaceholderVisual;
-  label: string;
+  media: Cover;
   placement?: keyof typeof coverPlacements;
 }) {
-  if (typeof media === "string") {
-    return <TechnicalVisual type={media} label={label} />;
-  }
   return (
     <picture className="cover">
       <img
@@ -61,20 +56,6 @@ export function SectionTitle({
         <h2>{title}</h2>
         {intro && <p>{intro}</p>}
       </div>
-    </div>
-  );
-}
-
-function TechnicalVisual({ type, label }: { type: string; label: string }) {
-  return (
-    <div className={`technical-visual ${type}`} role="img" aria-label={`${label} image placeholder`}>
-      <div className="visual-grid" />
-      <div className="visual-object">
-        <span />
-        <i />
-      </div>
-      <p>{label}</p>
-      <b>PRE-RENDER / {type.toUpperCase()}</b>
     </div>
   );
 }
