@@ -10,6 +10,7 @@ const request: ExtractionRequest = {
   videoFrameCount: 241,
   segmentStart: 0,
   segmentEnd: 240,
+  nearSideTurns: "right",
 };
 
 function planned(overrides: Partial<ExtractionRequest> = {}) {
@@ -111,4 +112,15 @@ test("idle frames are whole source frames spread evenly over the segment", () =>
   assert.equal(plan.idleSourceIndices[0], 19);
   assert.equal(plan.idleSourceIndices[47], 101);
   assert.equal(new Set(plan.idleSourceIndices).size, 48);
+});
+
+test("footage whose near side turns left is sampled backwards so higher indices turn it right", () => {
+  const forward = planned({ segmentStart: 19, segmentEnd: 101, nearSideTurns: "right" });
+  const backward = planned({ segmentStart: 19, segmentEnd: 101, nearSideTurns: "left" });
+  assert.deepEqual(backward.gridFrameIndices, [...forward.gridFrameIndices].reverse());
+  assert.deepEqual(backward.idleSourceIndices, [...forward.idleSourceIndices].reverse());
+});
+
+test("a near side that turns neither left nor right is refused", () => {
+  assert.equal(planExtraction({ ...request, nearSideTurns: "up" }).ok, false);
 });

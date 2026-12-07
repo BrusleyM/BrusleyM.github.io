@@ -11,6 +11,7 @@ const plan = planExtraction({
   videoFrameCount,
   segmentStart,
   segmentEnd,
+  nearSideTurns: process.argv[9],
 });
 
 if (!plan.ok) {

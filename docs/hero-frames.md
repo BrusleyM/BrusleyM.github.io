@@ -6,7 +6,7 @@ The CYAN CORE sequence in `public/hero/` comes from the Veo clip `Object_rotatin
 
 ```bash
 TONE_FILTER='format=rgb24,colorlevels=rimin=0.035:gimin=0.035:bimin=0.035:romax=0.82:gomax=0.82:bomax=0.82' WEBP_QUALITY=92 \
-  CROP_SIZE=640 CROP_X=320 CROP_Y=27 SEGMENT_START=19 SEGMENT_END=101 \
+  CROP_SIZE=640 CROP_X=320 CROP_Y=27 SEGMENT_START=19 SEGMENT_END=101 NEAR_SIDE_TURNS=left \
   GRID_YAW=33 IDLE_FRAMES=48 \
   scripts/extract-hero-frames.sh /path/to/Object_rotating_on_black_background_74635eec.mp4
 ```
@@ -20,6 +20,7 @@ Needs `ffmpeg`, `ffprobe`, `cwebp` and Node 22.18 or newer. Output is staged and
 - Rotation: the pose repeats every 83 frames (3.5 s), frames 19 and 102 being the closest pair (difference 5.8, against 2.35 between neighbouring frames). The degrees per second were not measured: the symmetry order of the cage is unknown and the equator ring gives no phase shift. `yawRangeDeg` in the manifest is a nominal 15.
 - Loop: the player runs the idle frames forward then backward, so there is no seam. A forward loop was measured and rejected: the best matching pair in the clip (frames 26 and 109) still wraps with a difference of 5.6 against 2.9 between neighbouring idle frames (160 px greyscale).
 - Idle and pointer: both frame sets sample frames 19-101 evenly, so idle frame `i` and grid column `i * 32 / 47` show the same pose. The player switches between them at that pose, one whole frame at a time.
+- Direction: as this clip plays, the near side of the object turns left, so it is sampled backwards (`NEAR_SIDE_TURNS=left`). A higher grid column or idle index always turns the near side right, which is what makes it follow the pointer.
 - Grid: 33 yaw columns over the same 83 frames, about 2.6 video frames apart. Neighbouring columns differ by 5.5 on average. The first and last columns show nearly the same pose, so the pointer sweeps exactly one symmetry period.
 - Size: 33 grid plus 48 idle frames fit `maxDecodedBytes` up to 680 px; the 640 px crop sets 640 px frames and a 640 px poster.
 

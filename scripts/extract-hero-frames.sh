@@ -3,7 +3,7 @@ set -euo pipefail
 
 usage() {
   echo "usage: scripts/extract-hero-frames.sh ORBIT.mp4" >&2
-  echo "env: OUT_DIR SEGMENT_START SEGMENT_END CROP_SIZE CROP_X CROP_Y GRID_YAW IDLE_FRAMES YAW_RANGE_DEG PITCH_RANGE_DEG MAX_SIZE WEBP_QUALITY TONE_FILTER(comma-separated ffmpeg filters baked into every frame)" >&2
+  echo "env: OUT_DIR SEGMENT_START SEGMENT_END NEAR_SIDE_TURNS(left|right as the footage plays, default right) CROP_SIZE CROP_X CROP_Y GRID_YAW IDLE_FRAMES YAW_RANGE_DEG PITCH_RANGE_DEG MAX_SIZE WEBP_QUALITY TONE_FILTER(comma-separated ffmpeg filters baked into every frame)" >&2
   exit 2
 }
 
@@ -37,6 +37,7 @@ pitch_range_deg="${PITCH_RANGE_DEG:-1}"
 max_size="${MAX_SIZE:-1200}"
 quality="${WEBP_QUALITY:-80}"
 tone_filter="${TONE_FILTER:-}"
+near_side_turns="${NEAR_SIDE_TURNS:-right}"
 
 require_integer GRID_YAW "$grid_yaw"
 require_integer IDLE_FRAMES "$idle_frames"
@@ -69,7 +70,7 @@ video_frames="$(ffprobe -v error -count_frames -select_streams v:0 -show_entries
 
 segment_end="${segment_end:-$(( video_frames - 1 ))}"
 
-plan="$(NODE_NO_WARNINGS=1 node "$root/scripts/planHeroExtraction.ts" "$grid_yaw" "$idle_frames" "$source_size" "$max_size" "$video_frames" "$segment_start" "$segment_end")"
+plan="$(NODE_NO_WARNINGS=1 node "$root/scripts/planHeroExtraction.ts" "$grid_yaw" "$idle_frames" "$source_size" "$max_size" "$video_frames" "$segment_start" "$segment_end" "$near_side_turns")"
 size="$(sed -n 1p <<<"$plan")"
 poster_size="$(sed -n 2p <<<"$plan")"
 read -r -a grid_indices <<<"$(sed -n 3p <<<"$plan")"

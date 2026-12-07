@@ -9,6 +9,7 @@ export type ExtractionRequest = {
   videoFrameCount: number;
   segmentStart: number;
   segmentEnd: number;
+  nearSideTurns: string;
 };
 
 export type ExtractionPlan = {
@@ -35,7 +36,7 @@ function sampledIndices(sampleCount: number, segmentStart: number, segmentLength
 }
 
 export function planExtraction(request: ExtractionRequest): ExtractionPlan | ExtractionRefusal {
-  const { gridYaw, idleFrames, sourceSize, maxSize, videoFrameCount, segmentStart, segmentEnd } = request;
+  const { gridYaw, idleFrames, sourceSize, maxSize, videoFrameCount, segmentStart, segmentEnd, nearSideTurns } = request;
 
   if (!isPositiveInteger(gridYaw) || gridYaw % 2 === 0) return { ok: false, reason: "the yaw column count must be an odd positive integer so the centre frame is the poster" };
   if (!isPositiveInteger(idleFrames)) return { ok: false, reason: "the idle frame count must be a positive integer" };
@@ -43,7 +44,12 @@ export function planExtraction(request: ExtractionRequest): ExtractionPlan | Ext
   if (!isPositiveInteger(sourceSize) || !isPositiveInteger(maxSize)) return { ok: false, reason: "the source and maximum sizes must be positive integers" };
 
   if (!Number.isInteger(segmentStart) || !Number.isInteger(segmentEnd) || segmentStart < 0 || segmentEnd < segmentStart || segmentEnd >= videoFrameCount) return { ok: false, reason: "the segment must lie inside the video frames" };
+  if (nearSideTurns !== "left" && nearSideTurns !== "right") return { ok: false, reason: "the near side must turn left or right" };
   const segmentLength = segmentEnd - segmentStart + 1;
+  const sampledTurningRight = (sampleCount: number) => {
+    const indices = sampledIndices(sampleCount, segmentStart, segmentLength);
+    return nearSideTurns === "left" ? indices.reverse() : indices;
+  };
 
   const totalFrames = gridYaw + idleFrames;
   if (totalFrames > heroLimits.maxFrameCount) return { ok: false, reason: `${totalFrames} frames exceed the limit of ${heroLimits.maxFrameCount}` };
@@ -55,7 +61,7 @@ export function planExtraction(request: ExtractionRequest): ExtractionPlan | Ext
     ok: true,
     size,
     posterSize: Math.min(posterSize, sourceSize),
-    gridFrameIndices: sampledIndices(gridYaw, segmentStart, segmentLength),
-    idleSourceIndices: sampledIndices(idleFrames, segmentStart, segmentLength),
+    gridFrameIndices: sampledTurningRight(gridYaw),
+    idleSourceIndices: sampledTurningRight(idleFrames),
   };
 }
