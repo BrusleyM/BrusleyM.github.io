@@ -428,7 +428,7 @@ textarea:focus-visible,
 
 @supports not selector(:has(*)) {
   .core-canvas {
-    mix-blend-mode: normal;
+    display: none;
   }
 }
 
@@ -1002,7 +1002,7 @@ footer {
   .hero-actions .button { width: 100%; }
   .hero-meta { margin-top: 54px; }
   .hero-meta span:first-child { display: none; }
-  .core-stage { width: min(108%, 620px); margin: -12% 0 0; justify-self: center; }
+  .core-stage { width: min(108%, 100% + 40px, 620px); margin: -12% 0 0; justify-self: center; }
   .core-label { right: 10%; bottom: 2%; left: 10%; }
   .section { padding-top: 96px; padding-bottom: 96px; }
   .section-title { margin-bottom: 48px; grid-template-columns: 1fr; gap: 22px; }
