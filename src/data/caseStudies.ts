@@ -36,7 +36,7 @@ export const caseStudies: Partial<Record<ProjectSlug, CaseStudy>> = {
     kicker: "AR / COMMERCE",
     overviewTitle: "Bringing the showroom to any space.",
     overview:
-      "NEOXR is an augmented reality showroom concept that lets customers explore full-scale vehicles, understand affordability and make informed choices before entering a dealership.",
+      "NEOXR is an augmented reality showroom that lets customers explore full-scale vehicles, understand affordability and make informed choices before entering a dealership.",
     problemTitle: "High consideration. Low context.",
     problem: [
       "Vehicle buyers often begin online, but flat catalog imagery cannot communicate scale, presence or detail. Dealerships also lack insight into which features genuinely hold attention.",
@@ -51,8 +51,8 @@ export const caseStudies: Partial<Record<ProjectSlug, CaseStudy>> = {
     architectureTitle: "From interaction to insight.",
     architecture: [
       ["Mobile AR Client", "Unity / AR Foundation"],
-      ["Experience API", ".NET / PostgreSQL"],
-      ["Analytics + ML", "Events / Estimation"],
+      ["Experience API", ".NET / PostgreSQL / Lead scoring"],
+      ["Web Dashboards", "React"],
     ],
     footage: {
       title: "The app on a phone.",

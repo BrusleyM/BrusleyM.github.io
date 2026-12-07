@@ -19,6 +19,8 @@ export async function generateMetadata({ params }: PageProps<"/projects/[slug]">
   return pageMetadata({ title: titleFor(entry.project.name), description: entry.study.tagline, path: caseStudyHref(entry.project.slug) });
 }
 
+const twoDigit = (value: number) => String(value).padStart(2, "0");
+
 export default async function CaseStudyPage({ params }: PageProps<"/projects/[slug]">) {
   const { slug } = await params;
   const entry = findPublished(publishedCaseStudies, slug);
@@ -26,7 +28,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/projects/[sl
   const { project, study } = entry;
   const next = findNextPublished(publishedCaseStudies, slug);
   let sectionCount = 0;
-  const numbered = (name: string) => `0${++sectionCount} / ${name}`;
+  const numbered = (name: string) => `${twoDigit(++sectionCount)} / ${name}`;
 
   return (
     <>
@@ -64,10 +66,10 @@ export default async function CaseStudyPage({ params }: PageProps<"/projects/[sl
           <section className="case-section wrap footage">
             <SectionTitle eyebrow={numbered("In Action")} title={study.footage.title} />
             <div className="clip-grid">
-              {study.footage.clips.map((clip) => (
+              {study.footage.clips.map((clip, i) => (
                 <figure key={clip.src}>
-                  <video src={clip.src} poster={clip.poster} aria-label={clip.caption} controls muted loop playsInline preload="none" />
-                  <figcaption>{clip.caption}</figcaption>
+                  <video src={clip.src} poster={clip.poster} aria-labelledby={`clip-${i}`} controls muted loop playsInline preload="none" />
+                  <figcaption id={`clip-${i}`}>{clip.caption}</figcaption>
                 </figure>
               ))}
             </div>
@@ -94,7 +96,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/projects/[sl
           <div className="objective-grid">
             {study.objectives.map(([title, text], i) => (
               <div key={title}>
-                <span>0{i + 1}</span>
+                <span>{twoDigit(i + 1)}</span>
                 <h3>{title}</h3>
                 <p>{text}</p>
               </div>
@@ -109,7 +111,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/projects/[sl
               <Fragment key={name}>
                 {i > 0 && <i />}
                 <div>
-                  <span>0{i + 1}</span>
+                  <span>{twoDigit(i + 1)}</span>
                   <b>{name}</b>
                   <small>{stack}</small>
                 </div>
@@ -129,7 +131,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/projects/[sl
                 <div className="role-list">
                   {study.role.items.map((item, i) => (
                     <p key={item}>
-                      <span>0{i + 1}</span>
+                      <span>{twoDigit(i + 1)}</span>
                       {item}
                     </p>
                   ))}

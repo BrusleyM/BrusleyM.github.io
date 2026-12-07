@@ -1042,6 +1042,10 @@ footer {
   .next-project a { font-size: 47px; }
 }
 
+@media (max-width: 480px) {
+  .clip-grid { grid-template-columns: 1fr; padding: 0 24px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .button::before,
