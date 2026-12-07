@@ -57,17 +57,13 @@ export default function HomePage() {
             </div>
             <div className="about-copy">
               <p className="large">
-                I’m Brusley, a software engineer focused on the space where physical operations meet digital intelligence.
+                I’m a software engineer and an all-rounder, working across software development, DevOps engineering and
+                emerging technology.
               </p>
-              <div className="about-columns">
-                <p>
-                  My work spans immersive training, industrial simulation, AR product experiences and the software
-                  infrastructure beneath them.
-                </p>
-                <p>
-                  I care about clear thinking, resilient architecture and technology that performs when it leaves the lab.
-                </p>
-              </div>
+              <p className="about-detail">
+                I also love playing games, which is why what I build ranges from serious industries such as medicine and
+                digital twinning all the way to games.
+              </p>
               <div className="stats">
                 <div>
                   <strong>{String(clientWork.length + confidentialWork.length).padStart(2, "0")}</strong>

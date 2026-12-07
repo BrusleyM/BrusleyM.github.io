@@ -470,16 +470,11 @@ textarea:focus-visible,
   line-height: 1.5;
 }
 
-.about-columns {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 40px;
+.about-detail {
   color: var(--muted);
   font-size: 15px;
   line-height: 1.75;
 }
-
-.about-columns p { margin: 0; }
 
 .stats {
   display: grid;
@@ -925,7 +920,6 @@ footer {
   .section-title h2, .contact-copy h2, .case-section h2, .case-split h2, .role-grid h2 { font-size: 40px; }
   .about-grid { grid-template-columns: 1fr; gap: 48px; }
   .about-copy .large { font-size: 23px; }
-  .about-columns { grid-template-columns: 1fr; gap: 18px; }
   .stats { gap: 10px; }
   .stats strong { font-size: 22px; }
   .stats span { font-size: 10px; }
