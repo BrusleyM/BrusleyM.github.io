@@ -5,7 +5,7 @@ import { reserveQuota, type Requester } from "./quota.ts";
 import type { UsageStore } from "./usageStore.ts";
 
 export const maxBodyBytes = 32 * 1024;
-const reservationAttempts = 5;
+const reservationAttempts = 3;
 
 export type ContactDependencies = {
   allowedOrigin: string;
@@ -126,6 +126,9 @@ export async function handleContact(request: Request, dependencies: ContactDepen
     });
   }
 
-  const status = await statusFor(request, dependencies);
+  const status = await statusFor(request, dependencies).catch(() => {
+    dependencies.log("contact-unexpected-error");
+    return 500;
+  });
   return Response.json({ ok: status === 200 }, { status, headers });
 }

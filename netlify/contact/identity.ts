@@ -12,7 +12,9 @@ export function clientNetwork(ip: string) {
 }
 
 export function mailboxOf(email: string) {
-  return email.toLowerCase().replace(/\+[^@]*@/, "@");
+  const [local, domain] = email.toLowerCase().replace(/\+[^@]*@/, "@").split("@");
+  if (domain !== "gmail.com" && domain !== "googlemail.com") return `${local}@${domain}`;
+  return `${local.replaceAll(".", "")}@gmail.com`;
 }
 
 export const fingerprintWith = (secret: string) => (value: string) =>

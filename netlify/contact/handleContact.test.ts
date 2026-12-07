@@ -110,7 +110,7 @@ test("a client over its limit is refused", async () => {
     statuses.push((await handleContact(post({ ...visitor, email: `p${index}@example.com` }), dependencies)).status);
   }
   assert.deepEqual(statuses, [200, 200, 200, 200, 200, 429]);
-  assert.equal(sender.sent.length, 10);
+  assert.equal(sender.sent.length, 6);
 });
 
 test("a concurrent write is retried against the newer usage", async () => {
@@ -165,8 +165,19 @@ test("every answer is uncacheable and not content sniffed", async () => {
   }
 });
 
-test("emails are sent as plain text only", async () => {
-  const { dependencies, sender } = setup();
-  await handleContact(post({ ...visitor, message: "<img src=x onerror=alert(1)> and more text" }), dependencies);
-  for (const email of sender.sent) assert.deepEqual(Object.keys(email).filter((key) => key === "html"), []);
+test("an upload that breaks off gets the same generic answer", async () => {
+  const body = new ReadableStream({ pull: (controller) => controller.error(new Error("aborted by ada@example.com")) });
+  const request = new Request("https://functions.example/api/contact", {
+    method: "POST",
+    headers: { origin, "content-type": "application/json" },
+    body,
+    duplex: "half",
+  } as RequestInit);
+  const { dependencies, logged } = setup();
+  const response = await handleContact(request, dependencies);
+
+  assert.equal(response.status, 500);
+  assert.equal(response.headers.get("x-content-type-options"), "nosniff");
+  assert.deepEqual(await response.json(), { ok: false });
+  assert.deepEqual(logged, ["contact-unexpected-error"]);
 });

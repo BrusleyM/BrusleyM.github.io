@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { quotaLimits, reserveQuota, type Usage } from "./quota.ts";
+import { isUsage, quotaLimits, reserveQuota, type Usage } from "./quota.ts";
 
 const noon = Date.parse("2026-01-10T12:00:00Z");
 const day = 24 * 60 * 60 * 1000;
@@ -38,7 +38,7 @@ test("the same recipient gets one confirmation per cooldown even from another cl
 });
 
 test("confirmations stop at their daily cap while messages to the owner continue", () => {
-  const usage: Usage = { day: "2026-01-10", emails: 25, confirmations: quotaLimits.confirmationsPerDay, recipients: {}, clients: {} };
+  const usage: Usage = { day: "2026-01-10", emails: 25, confirmations: quotaLimits.confirmationsPerDay, recipients: {}, confirmedClients: {}, clients: {} };
   const next = submit(usage, "late", "late");
   assert.equal(next.sendConfirmation, false);
   assert.equal(next.usage.emails, 26);
@@ -52,7 +52,7 @@ test("total emails never exceed the daily cap and reset on the next day", () => 
 });
 
 test("the last remaining email of the day goes to the owner without a confirmation", () => {
-  const usage: Usage = { day: "2026-01-10", emails: quotaLimits.emailsPerDay - 1, confirmations: 0, recipients: {}, clients: {} };
+  const usage: Usage = { day: "2026-01-10", emails: quotaLimits.emailsPerDay - 1, confirmations: 0, recipients: {}, confirmedClients: {}, clients: {} };
   const last = submit(usage, "a", "ada");
   assert.equal(last.sendConfirmation, false);
   assert.equal(last.usage.emails, quotaLimits.emailsPerDay);
@@ -63,4 +63,18 @@ test("expired clients and recipients are forgotten", () => {
   const later = submit(usage, "b", "bob", noon + 2 * day).usage;
   assert.deepEqual(Object.keys(later.clients), ["b"]);
   assert.deepEqual(Object.keys(later.recipients), ["bob"]);
+});
+
+test("one client gets one confirmation per cooldown however many addresses it names", () => {
+  const first = submit(null, "a", "ada");
+  const second = submit(first.usage, "a", "bob");
+  assert.equal(second.sendConfirmation, false);
+  assert.equal(submit(second.usage, "a", "cat", noon + day).sendConfirmation, true);
+});
+
+test("stored usage with missing or non numeric counts is not accepted", () => {
+  const { usage } = submit(null, "a", "ada");
+  assert.equal(isUsage(JSON.parse(JSON.stringify(usage))), true);
+  const damaged = [null, {}, { ...usage, emails: undefined }, { ...usage, confirmations: "1" }, { ...usage, clients: { a: 5 } }];
+  for (const value of damaged) assert.equal(isUsage(value), false, JSON.stringify(value));
 });

@@ -41,7 +41,7 @@ In `src/data/site.ts` set `formEndpoint` to `https://YOUR-PROJECT.netlify.app/ap
 curl -i -X POST https://YOUR-PROJECT.netlify.app/api/contact -H 'Content-Type: application/json' -d '{}'
 ```
 
-3. Netlify > Blobs should show a `contact-limits` store after the first message. If sending answers `503`, read the function log: it names the failing part and never contains messages or addresses.
+3. Netlify > Blobs should show a `contact-limits` store after the first message. If sending answers `503`, read the function log: it names the failing part and never contains messages or addresses. If it keeps saying `contact-usage-store-failed`, delete the entry in the `contact-limits` store and try again.
 4. Send six messages within a day from one connection: the sixth must be refused.
 
 ## Limits
@@ -50,7 +50,7 @@ Set in `netlify/contact/quota.ts`, counted per UTC day and stored in Netlify Blo
 
 - 40 emails in total, of which at most 20 confirmations. Resend's free allowance may be shared with another product.
 - 5 messages per connection in 24 hours.
-- 1 confirmation per mailbox in 24 hours.
+- 1 confirmation per mailbox, and 1 per connection, in 24 hours.
 - Netlify also limits each connection to 10 requests a minute before the function runs.
 
 Only keyed fingerprints of connections and mailboxes are stored. Changing the Resend key resets them.

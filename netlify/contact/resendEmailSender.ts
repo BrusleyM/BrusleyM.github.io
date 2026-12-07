@@ -1,7 +1,7 @@
 import type { EmailSender } from "./emails.ts";
 
 const resendEmailsUrl = "https://api.resend.com/emails";
-const sendTimeoutMs = 8000;
+const sendTimeoutMs = 6000;
 
 export function resendEmailSender(apiKey: string, fetchImpl: typeof fetch = fetch): EmailSender {
   return {

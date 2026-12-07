@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { blobUsageStore, type JsonBlobs } from "./blobUsageStore.ts";
 import type { Usage } from "./quota.ts";
 
-const usage: Usage = { day: "2026-01-10", emails: 1, confirmations: 0, recipients: {}, clients: {} };
+const usage: Usage = { day: "2026-01-10", emails: 1, confirmations: 0, recipients: {}, confirmedClients: {}, clients: {} };
 
 function blobs(entry: Awaited<ReturnType<JsonBlobs["getWithMetadata"]>>) {
   const conditions: unknown[] = [];
@@ -28,6 +28,7 @@ test("the first write only succeeds if nothing was stored and later writes only 
 test("stored usage comes back with its version and an entry without one is refused", async () => {
   assert.deepEqual(await blobUsageStore(() => blobs({ data: usage, etag: "v1" }).store).read(), { usage, version: "v1" });
   await assert.rejects(blobUsageStore(() => blobs({ data: usage }).store).read());
+  await assert.rejects(blobUsageStore(() => blobs({ data: { day: usage.day }, etag: "v1" }).store).read());
 });
 
 test("a store that never answers is given up on", async () => {

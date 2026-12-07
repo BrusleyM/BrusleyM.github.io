@@ -23,3 +23,10 @@ test("fingerprints depend on the secret and do not contain the value", () => {
   assert.match(fingerprint, /^[0-9a-f]{64}$/);
   assert.notEqual(fingerprintWith("two")("ada@example.com"), fingerprint);
 });
+
+test("the spellings Gmail delivers to one inbox are one mailbox", () => {
+  for (const spelling of ["vic.tim@gmail.com", "V.I.C.T.I.M@googlemail.com", "victim+x@gmail.com"]) {
+    assert.equal(mailboxOf(spelling), "victim@gmail.com");
+  }
+  assert.equal(mailboxOf("vic.tim@example.com"), "vic.tim@example.com");
+});

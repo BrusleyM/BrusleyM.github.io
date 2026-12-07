@@ -1,8 +1,8 @@
-import type { Usage } from "./quota.ts";
+import { isUsage } from "./quota.ts";
 import type { UsageStore } from "./usageStore.ts";
 
 const usageKey = "usage";
-const storeTimeoutMs = 5000;
+const storeTimeoutMs = 2000;
 
 export type JsonBlobs = {
   getWithMetadata(key: string, options: { type: "json" }): Promise<{ data: unknown; etag?: string } | null>;
@@ -23,7 +23,8 @@ export function blobUsageStore(openBlobs: () => JsonBlobs, timeoutMs = storeTime
       const entry = await within(timeoutMs, openBlobs().getWithMetadata(usageKey, { type: "json" }));
       if (!entry) return { usage: null };
       if (!entry.etag) throw new Error("usage store returned no version");
-      return { usage: entry.data as Usage, version: entry.etag };
+      if (!isUsage(entry.data)) throw new Error("usage store holds damaged usage");
+      return { usage: entry.data, version: entry.etag };
     },
     async replace(usage, version) {
       const condition = version ? { onlyIfMatch: version } : ({ onlyIfNew: true } as const);

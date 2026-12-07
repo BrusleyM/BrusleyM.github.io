@@ -12,13 +12,13 @@ import {
 } from "@/lib/contactSubmission";
 import { Arrow } from "./Icons";
 
-const sendTimeoutMs = 20000;
+const sendTimeoutMs = 30000;
 
 const idsFor = (name: ContactField) => ({ label: `contact-${name}-label`, error: `contact-${name}-error` });
 
 export function ContactForm() {
   const [errors, setErrors] = useState<ContactErrors>({});
-  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "failed">("idle");
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "failed" | "unconfirmed">("idle");
   const form = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
@@ -47,7 +47,7 @@ export function ContactForm() {
       });
       setStatus(response.ok ? "sent" : "failed");
     } catch {
-      setStatus("failed");
+      setStatus("unconfirmed");
     }
   };
 
@@ -57,6 +57,7 @@ export function ContactForm() {
     sending: "Sending your message…",
     sent: "I’ll get back to you as soon as possible.",
     failed: "Your message was not sent. Your text is still here, so please try again later.",
+    unconfirmed: "I could not confirm that your message was sent. Your text is still here.",
   }[status];
   const fieldProps = (name: ContactField) => ({
     name,
@@ -88,8 +89,8 @@ export function ContactForm() {
       </div>
       <p className="form-privacy">
         Your name, email address and message are emailed to me so that I can reply, and you may get a confirmation
-        email. Netlify and Resend deliver them. To stop abuse, a scrambled copy of your IP and email address is kept
-        for at least a day.
+        email. Netlify and Resend process them, and Resend keeps copies for a limited time. To stop abuse, scrambled
+        copies of your network address and email address may be kept for at least a day.
       </p>
       <button className="button primary submit" type="submit" aria-disabled={sent || status === "sending"}>
         {sent ? "Message sent — thank you" : status === "sending" ? "Sending…" : "Send enquiry"} {!sent && <Arrow />}
