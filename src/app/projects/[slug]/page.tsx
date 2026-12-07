@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Fragment } from "react";
 import { notFound } from "next/navigation";
 import { Footer } from "@/components/Footer";
 import { Arrow } from "@/components/Icons";
@@ -80,14 +81,14 @@ export default async function CaseStudyPage({ params }: PageProps<"/projects/[sl
           <SectionTitle eyebrow="04 / Architecture" title={study.architectureTitle} />
           <div className="architecture-diagram">
             {study.architecture.map(([name, stack], i) => (
-              <div key={name} style={{ display: "contents" }}>
+              <Fragment key={name}>
                 {i > 0 && <i />}
                 <div>
                   <span>0{i + 1}</span>
                   <b>{name}</b>
                   <small>{stack}</small>
                 </div>
-              </div>
+              </Fragment>
             ))}
           </div>
         </section>
