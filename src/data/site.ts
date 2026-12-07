@@ -10,7 +10,7 @@ export const site = {
   email: "",
   linkedin: "https://www.linkedin.com/in/brusley-masemola-509625129",
   github: "https://github.com/BrusleyM",
-  formEndpoint: "",
+  formEndpoint: "https://brusleym-github-io.netlify.app/api/contact",
   analyticsEndpoint: "https://brusleym.goatcounter.com/count",
   cvPath: "/cv/Brusley Masemola CV.pdf",
   portrait: { src: "/portrait.webp", width: 1040, height: 1108, alt: "Portrait of Brusley" },
