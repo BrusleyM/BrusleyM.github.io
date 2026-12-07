@@ -6,5 +6,5 @@ export const site = {
   github: "https://github.com/BrusleyM",
   formEndpoint: "",
   cvPath: "/cv/cv.pdf",
-  portrait: { src: "/portrait.webp", width: 960, height: 897, alt: "Portrait of Brusley" },
+  portrait: { src: "/portrait.webp", width: 1040, height: 972, alt: "Portrait of Brusley" },
 };
