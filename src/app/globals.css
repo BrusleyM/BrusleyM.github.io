@@ -607,6 +607,13 @@ main:focus-visible {
 
 .model-viewer .far-edges { opacity: .35; }
 
+.expertise-card > .design-note {
+  margin-top: 16px;
+  color: var(--faint);
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+}
+
 .expertise-card h3,
 .work-content h3,
 .project-content h3,

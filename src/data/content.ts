@@ -10,7 +10,7 @@ const cover = (file: string, alt: string): Cover => ({
 
 export type ExpertiseIconName = "headset" | "code" | "network" | "cube";
 
-export const expertise: { no: string; icon: ExpertiseIconName; title: string; text: string; tags: string[] }[] = [
+export const expertise: { no: string; icon: ExpertiseIconName; title: string; text: string; tags: string[]; design?: string }[] = [
   {
     no: "01",
     icon: "headset",
@@ -23,7 +23,8 @@ export const expertise: { no: string; icon: ExpertiseIconName; title: string; te
     icon: "code",
     title: "Web & Software",
     text: "Web apps, platforms and tooling designed around maintainable systems and real-world constraints.",
-    tags: [".NET", "React", "Next.js", "TypeScript", "PostgreSQL", "Figma Make"],
+    tags: [".NET", "React", "Next.js", "TypeScript", "PostgreSQL"],
+    design: "UI design in Figma Make",
   },
   {
     no: "03",
