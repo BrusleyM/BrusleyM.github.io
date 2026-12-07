@@ -2,7 +2,7 @@ import { isSameFrame, visibleFrame, type PlayerState, type VisibleFrame } from "
 
 export type HeroRenderer = {
   attachGrid: (grid: ImageBitmap[][]) => void;
-  attachBurst: (frames: ImageBitmap[], width: number, height: number) => boolean;
+  attachBurst: (frames: ImageBitmap[], width: number, height: number, spinWidth: number) => boolean;
   render: (state: PlayerState) => void;
   dispose: () => void;
 };
@@ -22,6 +22,7 @@ export function createHeroRenderer(
   let grid: ImageBitmap[][] | null = null;
   let burst: ImageBitmap[] = [];
   let lastDrawn: VisibleFrame | null = null;
+  let spinArea = { inset: 0, side: 0 };
 
   const drawBurstFrame = (index: number) => {
     const bitmap = burst[index];
@@ -30,12 +31,25 @@ export function createHeroRenderer(
     burstContext.drawImage(bitmap, 0, 0, burstCanvas.width, burstCanvas.height);
   };
 
+  const drawBlend = (spinFrame: ImageBitmap, explosionFrame: ImageBitmap, explosionWeight: number) => {
+    const { inset, side } = spinArea;
+    context.clearRect(0, 0, size, size);
+    context.globalAlpha = 1 - explosionWeight;
+    context.drawImage(spinFrame, 0, 0, size, size);
+    context.globalCompositeOperation = "lighter";
+    context.globalAlpha = explosionWeight;
+    context.drawImage(explosionFrame, inset, inset, side, side, 0, 0, size, size);
+    context.globalAlpha = 1;
+    context.globalCompositeOperation = "source-over";
+  };
+
   return {
     attachGrid: (frames) => {
       grid = frames;
     },
-    attachBurst: (frames, width, height) => {
+    attachBurst: (frames, width, height, spinWidth) => {
       burst = frames;
+      spinArea = { inset: (width - spinWidth) / 2, side: spinWidth };
       if (!burstCanvas || !burstContext) return false;
       burstCanvas.width = width;
       burstCanvas.height = height;
@@ -44,6 +58,13 @@ export function createHeroRenderer(
     render: (state) => {
       const next = visibleFrame(state);
       if (isSameFrame(lastDrawn, next)) return;
+      if (next.source === "blend") {
+        const spinFrame = idleFrames[next.idleIndex];
+        if (!spinFrame || !burst[0]) return;
+        lastDrawn = next;
+        drawBlend(spinFrame, burst[0], next.explosionWeight);
+        return;
+      }
       if (next.source === "burst") {
         lastDrawn = next;
         drawBurstFrame(next.index);

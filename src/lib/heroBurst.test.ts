@@ -11,6 +11,7 @@ import {
   steerPlayer,
   visibleFrame,
   type PlayerState,
+  type VisibleFrame,
 } from "./heroPlayerState.ts";
 import { testConfig } from "./testConfig.ts";
 
@@ -18,13 +19,36 @@ const explosion = { frames: 10, idleFrame: 5 };
 const step = 0.01;
 const longestBurstSeconds = 30;
 
+function labelOf(frame: VisibleFrame) {
+  if (frame.source === "grid") return "grid";
+  if (frame.source === "blend") return `blend ${frame.idleIndex}`;
+  return `${frame.source} ${frame.index}`;
+}
+
+function blendsOf(state: PlayerState) {
+  const blends: { after: string; weights: number[]; idleIndexes: Set<number> }[] = [];
+  let previous = "";
+  let next = state;
+  for (let seconds = 0; next.burst && seconds < longestBurstSeconds; seconds += step) {
+    next = advanceBurst(next, step);
+    const frame = visibleFrame(next);
+    if (frame.source === "blend") {
+      if (!previous.startsWith("blend")) blends.push({ after: previous, weights: [], idleIndexes: new Set() });
+      blends.at(-1)?.weights.push(frame.explosionWeight);
+      blends.at(-1)?.idleIndexes.add(frame.idleIndex);
+    }
+    previous = labelOf(frame);
+  }
+  return blends;
+}
+
 function played(state: PlayerState) {
   const frames: string[] = [];
   let next = state;
   for (let seconds = 0; next.burst && seconds < longestBurstSeconds; seconds += step) {
     next = advanceBurst(next, step);
     const frame = visibleFrame(next);
-    const label = frame.source === "grid" ? "grid" : `${frame.source} ${frame.index}`;
+    const label = labelOf(frame);
     if (frames.at(-1) !== label) frames.push(label);
   }
   return { frames, end: next };
@@ -48,10 +72,11 @@ test("a stalled screen still shows the assembled frame before the spin returns",
   for (let seconds = 0; state.burst && seconds < longestBurstSeconds; seconds += heroMotion.longestStepSeconds) {
     state = advanceBurst(state, heroMotion.longestStepSeconds);
     const frame = visibleFrame(state);
-    if (frame.source !== "grid") drawn.push(`${frame.source} ${frame.index}`);
+    drawn.push(labelOf(frame));
   }
   assert.equal(state.burst, null);
-  assert.deepEqual(drawn.slice(-2), ["burst 0", "idle 5"]);
+  assert.equal(drawn.at(-1), "idle 5");
+  assert.ok(drawn.lastIndexOf("burst 0") > drawn.lastIndexOf("burst 1"));
 });
 
 test("the fully open frame is held for the configured time", () => {
@@ -62,6 +87,30 @@ test("the fully open frame is held for the configured time", () => {
     if (state.burst?.openFrame === 9) heldSeconds += step;
   }
   assert.ok(heldSeconds >= heroBurst.holdSeconds && heldSeconds <= heroBurst.holdSeconds + 2 / heroBurst.framesPerSecond + 2 * step);
+});
+
+test("the spin holds on the handoff frame and blends once into the explosion and once back out", () => {
+  const [into, outOf, ...others] = blendsOf(startBurst(testConfig, initialPlayerState(testConfig), explosion));
+  assert.deepEqual(others, []);
+  assert.deepEqual([...into.idleIndexes, ...outOf.idleIndexes], [5, 5]);
+  assert.equal(into.after, "idle 5");
+  assert.equal(outOf.after, "burst 0");
+  assert.deepEqual(into.weights, [...into.weights].sort((a, b) => a - b));
+  assert.deepEqual(outOf.weights, [...outOf.weights].sort((a, b) => b - a));
+  for (const { weights } of [into, outOf]) {
+    assert.ok(weights.every((weight) => weight >= 0 && weight <= 1));
+    assert.equal(new Set(weights).size, weights.length);
+    assert.ok(Math.abs(weights.length * step - heroBurst.blendSeconds) <= 2 * step);
+  }
+});
+
+test("a pointer or a second click during a blend changes nothing", () => {
+  let state = startBurst(testConfig, initialPlayerState(testConfig), explosion);
+  while (state.burst && visibleFrame(state).source !== "blend") state = advanceBurst(state, step);
+  assert.equal(burstPhase(state), "align");
+  assert.equal(startBurst(testConfig, state, explosion), state);
+  assert.equal(steerPlayer(testConfig, state, { yaw: 0, pitch: 0 }), state);
+  assert.equal(beatPlayer(testConfig, state), state);
 });
 
 test("a second click, a pointer or a beat cannot interrupt a burst", () => {

@@ -113,7 +113,7 @@ export function startHeroPlayer(options: HeroPlayerOptions) {
       closeBitmaps(burst.frames);
       return;
     }
-    if (!renderer.attachBurst(burst.frames, burst.manifest.width, burst.manifest.height)) return;
+    if (!renderer.attachBurst(burst.frames, burst.manifest.width, burst.manifest.height, config.width)) return;
     explosion = burst.manifest;
     if (burstWanted && scheduler.isRunnable()) takeApart();
     burstWanted = false;

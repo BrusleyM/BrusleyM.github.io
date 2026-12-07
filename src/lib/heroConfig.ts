@@ -30,6 +30,7 @@ export const heroBurst = {
   holdSeconds: 1.2,
   alignFramesPerSecond: 30,
   minimumAlignSeconds: 0.5,
+  blendSeconds: 0.2,
   tapSlopPixels: 8,
 } as const;
 
