@@ -1,4 +1,3 @@
-
 export type Cover = { src: string; srcSet: string; width: number; height: number; alt: string };
 
 const cover = (file: string, alt: string): Cover => ({
