@@ -28,7 +28,7 @@ export const heroLimits = {
   maxDecodedBytes: 150_000_000,
   bytesPerPixel: 4,
   minRenderSize: 320,
-  maxPixelRatio: 1.5,
+  maxPixelRatio: 3,
   loadConcurrency: 6,
   lowMemoryGigabytes: 4,
   narrowTouchWidth: 768,
