@@ -45,11 +45,12 @@ test("a burst eases the spin to the matching frame, opens, holds and closes in r
 test("a stalled screen still shows the assembled frame before the spin returns", () => {
   let state = startBurst(testConfig, { ...initialPlayerState(testConfig), idleFrame: 5 }, explosion);
   const drawn: string[] = [];
-  while (state.burst) {
+  for (let seconds = 0; state.burst && seconds < longestBurstSeconds; seconds += heroMotion.longestStepSeconds) {
     state = advanceBurst(state, heroMotion.longestStepSeconds);
     const frame = visibleFrame(state);
     if (frame.source !== "grid") drawn.push(`${frame.source} ${frame.index}`);
   }
+  assert.equal(state.burst, null);
   assert.deepEqual(drawn.slice(-2), ["burst 0", "idle 5"]);
 });
 

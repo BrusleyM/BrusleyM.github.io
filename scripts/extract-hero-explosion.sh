@@ -33,6 +33,10 @@ padding=640
 for value in "$first_frame" "$last_frame" "$frames" "$idle_frame" "$size" "$quality"; do
   [[ "$value" =~ ^(0|[1-9][0-9]*)$ ]] || fail "frame, size and quality settings must be non-negative integers"
 done
+for value in "$centre_x" "$centre_y" "$scale" "$end_zoom"; do
+  [[ "$value" =~ ^[0-9]+(\.[0-9]+)?$ ]] || fail "centre, scale and zoom settings must be non-negative numbers"
+done
+awk -v scale="$scale" -v end="$end_zoom" 'BEGIN { exit !(scale > 0 && end > 0 && end <= 1) }' || fail "SCALE must be above 0 and END_ZOOM within 0 and 1"
 (( frames > 1 && last_frame - first_frame >= frames - 1 )) || fail "the frame range is too short for the frame count"
 for tool in ffmpeg cwebp; do
   command -v "$tool" >/dev/null || fail "$tool is required"
@@ -46,9 +50,11 @@ mkdir -p "$staged"
 for (( index = 0; index < frames; index += 1 )); do
   source_frame=$(( first_frame + ((last_frame - first_frame) * index + (frames - 1) / 2) / (frames - 1) ))
   window="$(awk -v i="$index" -v n="$frames" -v size="$size" -v cx="$centre_x" -v cy="$centre_y" -v scale="$scale" -v end="$end_zoom" -v pad="$padding" 'BEGIN {
-    t = i / (n - 1); k = scale * (1 - (1 - end) * t * t * (3 - 2 * t)); side = size / k
-    printf "%.0f:%.0f:%.0f:%.0f", side, side, cx - side / 2 + pad, cy - side / 2 + pad
-  }')"
+    t = i / (n - 1); k = scale * (1 - (1 - end) * t * t * (3 - 2 * t)); side = int(size / k + 0.5)
+    left = cx - side / 2 + pad; top = cy - side / 2 + pad
+    if (left < 0 || top < 0) exit 1
+    printf "%d:%d:%.0f:%.0f", side, side, left, top
+  }')" || fail "the zoom needs a window wider than the padded footage; raise END_ZOOM or SCALE"
   ffmpeg -v error -y -an -i "$input" \
     -vf "select=eq(n\,${source_frame}),${tone_filter},${footage_fade},pad=iw+2*${padding}:ih+2*${padding}:${padding}:${padding}:black,crop=${window},scale=${size}:${size}:flags=lanczos,${canvas_fade}" \
     -frames:v 1 "$scratch/frame.png"
