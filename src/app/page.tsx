@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import CyanCoreSequence from "@/components/CyanCoreSequence";
 import { ContactForm } from "@/components/ContactForm";
@@ -52,9 +53,7 @@ export default function HomePage() {
           <SectionTitle eyebrow="02 / About" title="Building systems that change how we learn and work." />
           <div className="about-grid">
             <div className="portrait">
-              <div className="portrait-figure">B</div>
-              <span>Portrait / Brusley</span>
-              <small>XR + SOFTWARE ENGINEER</small>
+              <Image {...site.portrait} alt={site.portrait.alt} />
             </div>
             <div className="about-copy">
               <p className="large">
