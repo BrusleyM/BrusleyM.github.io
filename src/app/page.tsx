@@ -8,6 +8,7 @@ import { Footer } from "@/components/Footer";
 import { Arrow, Chevron, Lock } from "@/components/Icons";
 import { RotatableModel } from "@/components/RotatableModel";
 import { Nav } from "@/components/Nav";
+import { CardSpotlight } from "@/components/CardSpotlight";
 import { CardMedia, Chips, SectionTitle } from "@/components/Parts";
 import { clientWork, confidentialWork, expertise, philosophy, projects } from "@/data/content";
 import { caseStudyHref, publishedSlugs } from "@/data/publishedCaseStudies";
@@ -22,6 +23,7 @@ export default function HomePage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonForScript(personSchema()) }} />
       <Nav />
+      <CardSpotlight />
       <main id="content" tabIndex={-1}>
         <section className="hero wrap" id="home">
           <div className="hero-copy">
@@ -95,7 +97,7 @@ export default function HomePage() {
             />
             <div className="expertise-grid">
               {expertise.map((item) => (
-                <article className="expertise-card" key={item.title}>
+                <article className="expertise-card spotlight" key={item.title}>
                   <span className="card-number">{item.no}</span>
                   <RotatableModel name={item.icon} title={item.title} />
                   <h3>{item.title}</h3>
@@ -116,7 +118,7 @@ export default function HomePage() {
           />
           <div className="work-grid">
             {clientWork.map((work) => (
-              <article className="work-card" key={work.client}>
+              <article className="work-card spotlight" key={work.client}>
                 <CardMedia media={work.media} />
                 <div className="work-content">
                   <p className="work-code">
@@ -129,7 +131,7 @@ export default function HomePage() {
               </article>
             ))}
             {confidentialWork.map((work) => (
-              <article className="work-card confidential" key={work.code}>
+              <article className="work-card confidential spotlight" key={work.code}>
                 <div className="lock-wrap">
                   <Lock />
                   <span>Protected work</span>
@@ -150,7 +152,7 @@ export default function HomePage() {
             <SectionTitle eyebrow="05 / Featured Projects" title="Selected experiments and engineered products." />
             <div className="projects-list">
               {projects.map((project, index) => (
-                <article className={`project-row ${index % 2 ? "reverse" : ""}`} key={project.slug}>
+                <article className={`project-row spotlight ${index % 2 ? "reverse" : ""}`} key={project.slug}>
                   <CardMedia media={project.media} />
                   <div className="project-content">
                     <p className="eyebrow">

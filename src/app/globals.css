@@ -561,8 +561,7 @@ main:focus-visible {
 
 .expertise-grid {
   display: grid;
-  border-top: 1px solid var(--border);
-  border-left: 1px solid var(--border);
+  gap: 16px;
   grid-template-columns: repeat(4, 1fr);
 }
 
@@ -570,15 +569,8 @@ main:focus-visible {
   position: relative;
   min-height: 430px;
   padding: 30px 26px;
-  border-right: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-  background: rgb(21 30 43 / 38%);
-  transition: background 200ms ease, border-color 200ms ease;
-}
-
-.expertise-card:hover {
-  background: var(--card);
-  border-bottom-color: var(--cyan);
+  border: 1px solid var(--border);
+  background: linear-gradient(180deg, #18222f, #121a26);
 }
 
 .card-number {
@@ -674,12 +666,57 @@ main:focus-visible {
   overflow: hidden;
   border: 1px solid var(--border);
   background: var(--secondary);
-  transition: border-color 220ms ease, transform 220ms ease;
 }
 
-.work-card:hover {
-  border-color: #3e5064;
-  transform: translateY(-3px);
+.spotlight {
+  position: relative;
+  border-radius: 16px;
+  box-shadow: 0 14px 30px rgb(0 0 0 / 38%), inset 0 1px 0 rgb(255 255 255 / 5%);
+  transition: box-shadow 220ms ease, transform 220ms ease;
+}
+
+@property --spot-reach {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+.spotlight::before,
+.spotlight::after {
+  position: absolute;
+  z-index: 1;
+  border-radius: inherit;
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  transition: --spot-reach 700ms ease-out, opacity 300ms ease;
+}
+
+.spotlight::before {
+  inset: 0;
+  background: radial-gradient(circle var(--spot-reach) at var(--pointer-x, 50%) var(--pointer-y, 50%), rgb(0 212 255 / 13%), transparent);
+}
+
+.spotlight::after {
+  inset: 0;
+  padding: 1px;
+  background: radial-gradient(circle var(--spot-reach) at var(--pointer-x, 50%) var(--pointer-y, 50%), var(--cyan), transparent 60%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+@media (hover: hover) {
+  .spotlight:hover {
+    box-shadow: 0 22px 42px rgb(0 0 0 / 48%), inset 0 1px 0 rgb(255 255 255 / 7%);
+    transform: translateY(-4px);
+  }
+
+  .spotlight:hover::before,
+  .spotlight:hover::after {
+    --spot-reach: 620px;
+    opacity: 1;
+  }
 }
 
 .cover {
@@ -733,14 +770,17 @@ main:focus-visible {
 .projects-list {
   display: flex;
   flex-direction: column;
-  gap: 120px;
+  gap: 40px;
 }
 
 .project-row {
   display: grid;
   grid-template-columns: 1.15fr .85fr;
   align-items: center;
-  gap: 9%;
+  gap: 7%;
+  padding: 28px;
+  border: 1px solid var(--border);
+  background: var(--secondary);
 }
 
 .project-row.reverse > :first-child { order: 2; }
@@ -952,7 +992,7 @@ footer {
   .model-viewer { margin: 16px auto 12px; }
   .work-grid { grid-template-columns: 1fr; }
   .confidential { min-height: 450px; }
-  .project-row, .project-row.reverse { grid-template-columns: 1fr; gap: 38px; }
+  .project-row, .project-row.reverse { grid-template-columns: 1fr; gap: 28px; padding: 18px; }
   .project-row.reverse > :first-child, .project-row.reverse .project-content { order: unset; }
   .project-content h3 { font-size: 36px; }
   .projects-list { gap: 90px; }
@@ -991,6 +1031,9 @@ footer {
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .button::before { display: none; }
+  .button::before,
+  .spotlight::before,
+  .spotlight::after { display: none; }
+  .spotlight:hover { transform: none; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
