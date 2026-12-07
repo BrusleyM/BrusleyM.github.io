@@ -61,8 +61,8 @@ export default function HomePage() {
                 emerging technology.
               </p>
               <p className="about-detail">
-                I also love playing games, which is why what I build ranges from serious industries such as medicine and
-                digital twinning all the way to games.
+                I love playing games, so I gamify learning to help a workforce enjoy training, and I build systems that
+                tackle real issues, from medicine and digital twinning all the way to games.
               </p>
               <div className="stats">
                 <div>
