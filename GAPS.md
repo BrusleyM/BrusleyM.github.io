@@ -1,6 +1,6 @@
 # Open gaps
 
-- Launch checklist not met: no privacy or terms page, no custom 404 page, no analytics, no spam protection on the contact form (matters once `formEndpoint` is set). Confirm Settings > Pages enforces HTTPS.
+- Launch checklist not met: no privacy or terms page, no analytics, no spam protection on the contact form (matters once `formEndpoint` is set). Confirm Settings > Pages enforces HTTPS.
 - The browser tab icon (`src/app/icon.png`) is not the site's B mark; confirm it is the one you want.
 - Contact form without a `formEndpoint` only opens a mail draft, yet then says a reply is coming.
 - Pages cannot publish from a private repo on a free plan: make BrusleyM/BrusleyM.github.io public or confirm a paid plan, then set Settings > Pages > Source to GitHub Actions.
