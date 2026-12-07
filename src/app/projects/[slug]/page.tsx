@@ -25,6 +25,8 @@ export default async function CaseStudyPage({ params }: PageProps<"/projects/[sl
   if (!entry) notFound();
   const { project, study } = entry;
   const next = findNextPublished(publishedCaseStudies, slug);
+  let sectionCount = 0;
+  const numbered = (name: string) => `0${++sectionCount} / ${name}`;
 
   return (
     <>
@@ -51,17 +53,32 @@ export default async function CaseStudyPage({ params }: PageProps<"/projects/[sl
         </section>
 
         <section className="case-section wrap case-overview">
-          <p className="eyebrow">01 / Overview</p>
+          <p className="eyebrow">{numbered("Overview")}</p>
           <div>
             <h2>{study.overviewTitle}</h2>
             <p className="lead">{study.overview}</p>
           </div>
         </section>
 
+        {study.footage && (
+          <section className="case-section wrap footage">
+            <SectionTitle eyebrow={numbered("In Action")} title={study.footage.title} />
+            <div className="clip-grid">
+              {study.footage.clips.map((clip) => (
+                <figure key={clip.src}>
+                  <video src={clip.src} poster={clip.poster} aria-label={clip.caption} controls muted loop playsInline preload="none" />
+                  <figcaption>{clip.caption}</figcaption>
+                </figure>
+              ))}
+            </div>
+            <p className="clip-note">{study.footage.note}</p>
+          </section>
+        )}
+
         <section className="case-dark">
           <div className="wrap case-split">
             <div>
-              <p className="eyebrow">02 / The Problem</p>
+              <p className="eyebrow">{numbered("The Problem")}</p>
               <h2>{study.problemTitle}</h2>
             </div>
             <div>
@@ -73,7 +90,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/projects/[sl
         </section>
 
         <section className="case-section wrap">
-          <SectionTitle eyebrow="03 / Objectives" title={study.objectivesTitle} />
+          <SectionTitle eyebrow={numbered("Objectives")} title={study.objectivesTitle} />
           <div className="objective-grid">
             {study.objectives.map(([title, text], i) => (
               <div key={title}>
@@ -86,7 +103,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/projects/[sl
         </section>
 
         <section className="case-section wrap architecture">
-          <SectionTitle eyebrow="04 / Architecture" title={study.architectureTitle} />
+          <SectionTitle eyebrow={numbered("Architecture")} title={study.architectureTitle} />
           <div className="architecture-diagram">
             {study.architecture.map(([name, stack], i) => (
               <Fragment key={name}>
@@ -106,7 +123,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/projects/[sl
             {study.role && (
               <>
                 <div>
-                  <p className="eyebrow">05 / My Role</p>
+                  <p className="eyebrow">{numbered("My Role")}</p>
                   <h2>{study.role.title}</h2>
                 </div>
                 <div className="role-list">

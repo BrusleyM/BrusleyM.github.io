@@ -2,6 +2,14 @@ import type { ProjectSlug } from "./content.ts";
 
 export type CaseStudyStatus = "draft" | "published";
 
+export type Clip = { src: string; poster: string; caption: string };
+
+const clip = (project: string, name: string, caption: string): Clip => ({
+  src: `/videos/${project}/${name}.mp4`,
+  poster: `/videos/${project}/${name}.jpg`,
+  caption,
+});
+
 export type CaseStudy = {
   status: CaseStudyStatus;
   title: [string, string];
@@ -16,6 +24,7 @@ export type CaseStudy = {
   architectureTitle: string;
   architecture: [string, string][];
   role?: { title: string; items: string[] };
+  footage?: { title: string; note: string; clips: Clip[] };
   technologies: string[];
 };
 
@@ -45,7 +54,26 @@ export const caseStudies: Partial<Record<ProjectSlug, CaseStudy>> = {
       ["Experience API", ".NET / PostgreSQL"],
       ["Analytics + ML", "Events / Estimation"],
     ],
-    technologies: ["Unity", "C#", "AR Foundation", ".NET", "PostgreSQL", "Machine learning"],
+    footage: {
+      title: "The app on a phone.",
+      note: "Recorded from an earlier development build.",
+      clips: [
+        clip("neoxr", "car-selection", "Choose a vehicle"),
+        clip("neoxr", "ar-placement", "Place it in your space"),
+        clip("neoxr", "customise", "Change wheels, paint and trim"),
+        clip("neoxr", "estimator", "Estimate and send to the dealer"),
+      ],
+    },
+    role: {
+      title: "Designed and led development.",
+      items: [
+        "Started it in 2025 as a passion project; study time later gave me the focus to take it to where it is today.",
+        "Built the AR app, from placement and customisation to affordability estimates, with vehicle models I created.",
+        "Built the .NET API and React dashboards, with lead scoring running inside the API.",
+        "Designed privacy in for POPIA: customers can export or delete their data.",
+      ],
+    },
+    technologies: ["Unity", "C#", "AR Foundation", ".NET", "PostgreSQL", "React", "Machine learning"],
   },
   "ping-pong-vr": {
     status: "draft",

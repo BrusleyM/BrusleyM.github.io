@@ -30,6 +30,7 @@ export function contentSecurityPolicyFor(pages: string[], external: ExternalSour
     "style-src-attr": attributeHashes.length ? ["'unsafe-hashes'", ...attributeHashes] : ["'none'"],
     "img-src": ["'self'", ...external.image],
     "font-src": ["'self'"],
+    "media-src": ["'self'"],
     "connect-src": ["'self'", ...external.connect],
     "manifest-src": ["'self'"],
     "form-action": ["'self'"],
