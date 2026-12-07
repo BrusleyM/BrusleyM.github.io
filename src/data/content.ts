@@ -1,4 +1,14 @@
-export type Visual = "machine" | "hospital" | "facility" | "car" | "pingpong" | "forklift";
+export type PlaceholderVisual = "car";
+
+export type Cover = { src: string; srcSet: string; width: number; height: number; alt: string };
+
+const cover = (file: string, alt: string): Cover => ({
+  src: `/covers/${file}-1280.webp`,
+  srcSet: `/covers/${file}-720.webp 720w, /covers/${file}-1280.webp 1280w`,
+  width: 1280,
+  height: 714,
+  alt,
+});
 
 export const expertise = [
   {
@@ -33,7 +43,7 @@ export const clientWork: {
   title: string;
   text: string;
   tags: string[];
-  visual: Visual;
+  media: Cover;
 }[] = [
   {
     client: "DAK",
@@ -41,15 +51,15 @@ export const clientWork: {
     title: "Industrial safety, simulated.",
     text: "VR machine-safety training and an immersive paper-rolling-machine simulation.",
     tags: ["Unity", "VR", "C#", "Training"],
-    visual: "machine",
+    media: cover("dak", "Illustration of a worker in a VR headset beside a paper rolling machine enclosed by safety barriers"),
   },
   {
     client: "SasimIT",
     code: "MED / 02",
     title: "Clinical training without risk.",
-    text: "A hospital training simulation built for repeatable, high-stakes learning.",
+    text: "A hospital training simulation that taught CPR, built for repeatable, high-stakes learning.",
     tags: ["Unity", "Simulation", "OpenXR"],
-    visual: "hospital",
+    media: cover("sasimit-cpr", "Illustration of a person in a VR headset practising CPR on a manikin beside a hospital bed"),
   },
   {
     client: "African Technopreneurs",
@@ -57,7 +67,7 @@ export const clientWork: {
     title: "Inside infrastructure.",
     text: "VR walkthrough and explainer for ACTOM facilities using spatial 360° video.",
     tags: ["360 Video", "VR", "Quest"],
-    visual: "facility",
+    media: cover("african-technopreneurs", "Illustration of a person in a VR headset looking around a panorama of transformers and switchgear"),
   },
 ];
 
@@ -82,7 +92,7 @@ type ProjectCard = {
   label: string;
   text: string;
   tags: readonly string[];
-  visual: Visual;
+  media: Cover | PlaceholderVisual;
 };
 
 export const projects = [
@@ -93,7 +103,7 @@ export const projects = [
     label: "Augmented commerce platform",
     text: "An AR vehicle showroom connecting immersive product exploration with affordability estimates and dealership analytics.",
     tags: ["AR Foundation", "Unity", "Analytics", "Mobile"],
-    visual: "car",
+    media: "car",
   },
   {
     slug: "ping-pong-vr",
@@ -102,7 +112,7 @@ export const projects = [
     label: "Immersive sports simulation",
     text: "A VR table-tennis game for Meta Quest with an AI opponent and a guided tutorial.",
     tags: ["OpenXR", "C#", "Physics", "Meta Quest"],
-    visual: "pingpong",
+    media: cover("ping-pong", "Illustration of a player in a VR headset playing table tennis"),
   },
   {
     slug: "framework",
@@ -111,7 +121,7 @@ export const projects = [
     label: "Unity sequencing packages",
     text: "Reusable Unity packages for telling guided flows as ordered steps, used in a forklift training scene and the Ping-Pong VR tutorial.",
     tags: ["Unity", "Blender", "Shaders", "Tooling"],
-    visual: "forklift",
+    media: cover("framework", "Illustration of a person in a VR headset using hand controllers on a virtual forklift"),
   },
 ] as const satisfies readonly ProjectCard[];
 

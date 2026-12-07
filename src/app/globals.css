@@ -680,11 +680,15 @@ main:focus-visible {
 .technical-visual b { top: 20px; left: 22px; color: var(--cyan); font-size: 8px; font-weight: 500; letter-spacing: .14em; }
 .technical-visual small { right: 22px; bottom: 22px; color: var(--faint); font-size: 8px; }
 
-.hospital { background: radial-gradient(circle at 50% 40%, #173438, #0c171d 45%, #080b11 75%); }
-.facility { background: radial-gradient(circle at 50% 45%, #313124, #151711 42%, #080b11 76%); }
 .car { background: radial-gradient(ellipse at 52% 55%, #19364a, #0d1721 44%, #070a10 75%); }
-.pingpong { background: radial-gradient(circle at 40% 45%, #302143, #141222 40%, #070a10 75%); }
-.forklift { background: radial-gradient(circle at 50% 42%, #3a2f1c, #17140e 42%, #070a10 75%); }
+
+.cover {
+  display: block;
+}
+
+.cover img {
+  width: 100%;
+}
 
 .work-content {
   padding: 30px 32px 34px;
@@ -739,7 +743,7 @@ main:focus-visible {
   gap: 9%;
 }
 
-.project-row.reverse .technical-visual { order: 2; }
+.project-row.reverse > :first-child { order: 2; }
 .project-row.reverse .project-content { order: 1; }
 .project-row .technical-visual { min-height: 510px; border: 1px solid var(--border); }
 .project-row .visual-object { width: 260px; height: 150px; }
@@ -947,7 +951,7 @@ footer {
   .technical-visual { min-height: 270px; }
   .confidential { min-height: 450px; }
   .project-row, .project-row.reverse { grid-template-columns: 1fr; gap: 38px; }
-  .project-row.reverse .technical-visual, .project-row.reverse .project-content { order: unset; }
+  .project-row.reverse > :first-child, .project-row.reverse .project-content { order: unset; }
   .project-row .technical-visual { min-height: 330px; }
   .project-row .visual-object { width: 170px; height: 100px; }
   .project-content h3 { font-size: 36px; }
