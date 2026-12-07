@@ -39,11 +39,7 @@ export default function HomePage() {
               <span>01 / Introduction</span>
             </div>
           </div>
-          <div className="core-frame">
-            <div className="corner top-left" />
-            <div className="corner top-right" />
-            <div className="corner bottom-left" />
-            <div className="corner bottom-right" />
+          <div className="core-stage">
             <CyanCoreSequence hoverAreaId="home" />
             <div className="core-label">
               <span>Cyan Core</span>
