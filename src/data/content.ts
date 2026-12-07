@@ -1,4 +1,3 @@
-export type PlaceholderVisual = "car";
 
 export type Cover = { src: string; srcSet: string; width: number; height: number; alt: string };
 
@@ -92,7 +91,7 @@ type ProjectCard = {
   label: string;
   text: string;
   tags: readonly string[];
-  media: Cover | PlaceholderVisual;
+  media: Cover;
 };
 
 export const projects = [
@@ -103,7 +102,7 @@ export const projects = [
     label: "Augmented commerce platform",
     text: "An AR vehicle showroom connecting immersive product exploration with affordability estimates and dealership analytics.",
     tags: ["AR Foundation", "Unity", "Analytics", "Mobile"],
-    media: "car",
+    media: cover("neoxr", "Illustration of a man holding a tablet that shows a wireframe vehicle, facing a larger wireframe vehicle on a showroom turntable"),
   },
   {
     slug: "ping-pong-vr",

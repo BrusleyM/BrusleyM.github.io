@@ -38,7 +38,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/projects/[sl
               <span>{study.kicker}</span>
             </div>
           </div>
-          <CardMedia media={project.media} label={project.name} placement="hero" />
+          <CardMedia media={project.media} placement="hero" />
         </section>
 
         <section className="case-section wrap case-overview">

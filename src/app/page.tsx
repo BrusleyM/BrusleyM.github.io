@@ -111,7 +111,7 @@ export default function HomePage() {
           <div className="work-grid">
             {clientWork.map((work) => (
               <article className="work-card" key={work.client}>
-                <CardMedia media={work.media} label={work.client} />
+                <CardMedia media={work.media} />
                 <div className="work-content">
                   <p className="work-code">{work.code}</p>
                   <h3>{work.title}</h3>
@@ -143,7 +143,7 @@ export default function HomePage() {
             <div className="projects-list">
               {projects.map((project, index) => (
                 <article className={`project-row ${index % 2 ? "reverse" : ""}`} key={project.slug}>
-                  <CardMedia media={project.media} label={project.name} />
+                  <CardMedia media={project.media} />
                   <div className="project-content">
                     <p className="eyebrow">
                       {project.no} / {project.label}
