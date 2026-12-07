@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Analytics } from "@/components/Analytics";
 import { site } from "@/data/site";
-import { analyticsEndpointFor } from "@/lib/analytics";
+import { analyticsEndpoint } from "@/lib/analytics";
 import { homeTitle } from "@/lib/pageMetadata";
 import "./globals.css";
 
@@ -14,8 +14,6 @@ export const metadata: Metadata = {
   title: homeTitle,
   description: site.description,
 };
-
-const analyticsEndpoint = analyticsEndpointFor(site.analyticsEndpoint, process.env.NODE_ENV);
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ExternalLink } from "./ExternalLink";
 import { site } from "@/data/site";
-import { trackedClick } from "@/lib/analytics";
+import { analyticsEndpoint, trackedClick } from "@/lib/analytics";
 
 export const Logo = () => (
   <Link href="/#home" className="logo" aria-label="Brusley home">
@@ -42,7 +42,7 @@ export function Footer() {
       </div>
       <div className="wrap footer-bottom">
         <span>© {new Date().getFullYear()} BRUSLEY</span>
-        {site.analyticsEndpoint && <span>This site uses cookie-free visitor statistics.</span>}
+        {analyticsEndpoint && <span>This site uses cookie-free visitor statistics.</span>}
         <a href="#home">Back to top ↑</a>
       </div>
     </footer>

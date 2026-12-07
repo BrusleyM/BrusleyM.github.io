@@ -13,12 +13,10 @@ declare global {
 
 export function Analytics({ endpoint }: { endpoint: string }) {
   const pathname = usePathname();
-  const countedPathname = useRef(pathname);
+  const countedPath = useRef<string | null>(null);
 
   useEffect(() => {
-    if (countedPathname.current === pathname) return;
-    countedPathname.current = pathname;
-    countClientNavigation(window.goatcounter, window.location.pathname);
+    countedPath.current = countClientNavigation(window.goatcounter, countedPath.current, window.location.pathname);
   }, [pathname]);
 
   return <Script src="https://gc.zgo.at/count.js" data-goatcounter={endpoint} strategy="afterInteractive" async />;

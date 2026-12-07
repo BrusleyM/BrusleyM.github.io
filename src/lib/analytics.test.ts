@@ -10,18 +10,27 @@ test("analytics loads only in a production build with an endpoint configured", (
   assert.equal(analyticsEndpointFor("", "production"), null);
 });
 
-test("a client navigation binds the new page's click events and counts its path", () => {
+function recordingCounter() {
   const calls: unknown[] = [];
-  countClientNavigation(
-    { bind_events: () => calls.push("bind"), count: (visit) => calls.push(visit) },
-    "/projects/example/",
-  );
-  assert.deepEqual(calls, ["bind", { path: "/projects/example/" }]);
+  return { calls, counter: { bind_events: () => calls.push("bind"), count: (visit: object) => calls.push(visit) } };
+}
+
+test("a client navigation binds the new page's click events and counts it without the arrival referrer", () => {
+  const { calls, counter } = recordingCounter();
+  assert.equal(countClientNavigation(counter, "/", "/projects/example/"), "/projects/example/");
+  assert.deepEqual(calls, ["bind", { path: "/projects/example/", referrer: "" }]);
 });
 
-test("a navigation before the script has loaded is left for the script to count", () => {
-  assert.doesNotThrow(() => countClientNavigation(undefined, "/"));
-  assert.doesNotThrow(() => countClientNavigation({}, "/"));
+test("the landing page and a repeated path are left uncounted", () => {
+  const { calls, counter } = recordingCounter();
+  assert.equal(countClientNavigation(counter, null, "/"), "/");
+  assert.equal(countClientNavigation(counter, "/", "/"), "/");
+  assert.deepEqual(calls, []);
+});
+
+test("a navigation before the script has loaded is not counted", () => {
+  assert.equal(countClientNavigation(undefined, "/", "/projects/example/"), "/projects/example/");
+  assert.equal(countClientNavigation({}, "/", "/projects/example/"), "/projects/example/");
 });
 
 test("a tracked click carries its stable event name", () => {
