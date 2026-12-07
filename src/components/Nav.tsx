@@ -3,7 +3,7 @@
 import { FocusEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
 import { Logo } from "./Footer";
 
-const items = ["Home", "About", "Work", "Projects", "Contact"];
+const items = ["Home", "About", "Expertise", "Work", "Projects", "Contact"];
 
 export function Nav() {
   const [open, setOpen] = useState(false);

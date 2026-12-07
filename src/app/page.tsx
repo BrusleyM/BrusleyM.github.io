@@ -5,7 +5,7 @@ import { trackedClick } from "@/lib/analytics";
 import CyanCoreSequence from "@/components/CyanCoreSequence";
 import { ContactForm } from "@/components/ContactForm";
 import { Footer } from "@/components/Footer";
-import { Arrow, Chevron, Lock } from "@/components/Icons";
+import { Arrow, Chevron, ExpertiseIcon, Lock } from "@/components/Icons";
 import { Nav } from "@/components/Nav";
 import { CardMedia, Chips, SectionTitle } from "@/components/Parts";
 import { clientWork, confidentialWork, expertise, philosophy, projects } from "@/data/content";
@@ -83,7 +83,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="section expertise-section">
+        <section className="section expertise-section" id="expertise">
           <div className="wrap">
             <SectionTitle
               eyebrow="03 / Expertise"
@@ -95,8 +95,7 @@ export default function HomePage() {
                 <article className="expertise-card" key={item.title}>
                   <span className="card-number">{item.no}</span>
                   <div className="expertise-icon">
-                    <i />
-                    <i />
+                    <ExpertiseIcon name={item.icon} />
                   </div>
                   <h3>{item.title}</h3>
                   <p>{item.text}</p>

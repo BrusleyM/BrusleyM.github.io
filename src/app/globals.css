@@ -568,29 +568,13 @@ main:focus-visible {
 }
 
 .expertise-icon {
-  position: relative;
+  display: grid;
   width: 56px;
   height: 56px;
   margin: 46px 0 34px;
   border: 1px solid #354353;
-}
-
-.expertise-icon i:first-child {
-  position: absolute;
-  inset: 13px;
-  border: 1px solid var(--cyan);
-  border-radius: 50%;
-  opacity: .7;
-}
-
-.expertise-icon i:last-child {
-  position: absolute;
-  top: 27px;
-  right: -9px;
-  width: 28px;
-  height: 1px;
-  background: var(--cyan);
-  box-shadow: 0 0 8px var(--cyan);
+  color: var(--cyan);
+  place-items: center;
 }
 
 .expertise-card h3,

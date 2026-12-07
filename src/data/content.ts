@@ -1,3 +1,5 @@
+import type { ExpertiseIconName } from "@/components/Icons";
+
 export type Cover = { src: string; srcSet: string; width: number; height: number; alt: string };
 
 const cover = (file: string, alt: string): Cover => ({
@@ -8,27 +10,31 @@ const cover = (file: string, alt: string): Cover => ({
   alt,
 });
 
-export const expertise = [
+export const expertise: { no: string; icon: ExpertiseIconName; title: string; text: string; tags: string[] }[] = [
   {
     no: "01",
+    icon: "headset",
     title: "XR & Immersive",
     text: "Spatial experiences that make complex environments intuitive, safe and measurable.",
     tags: ["Unity", "C#", "OpenXR", "AR Foundation", "Meta Quest"],
   },
   {
     no: "02",
-    title: "Software Engineering",
-    text: "Robust platforms and tooling designed around maintainable systems and real-world constraints.",
-    tags: [".NET", "TypeScript", "PostgreSQL", "Python"],
+    icon: "code",
+    title: "Web & Software",
+    text: "Web apps, platforms and tooling designed around maintainable systems and real-world constraints.",
+    tags: [".NET", "React", "Next.js", "TypeScript", "PostgreSQL", "Figma Make"],
   },
   {
     no: "03",
+    icon: "network",
     title: "AI & Machine Learning",
     text: "Intelligent systems that turn operational data into better decisions and adaptive experiences.",
     tags: ["Python", "Computer Vision", "ML"],
   },
   {
     no: "04",
+    icon: "cube",
     title: "3D & Interactive Systems",
     text: "Optimized real-time worlds, digital twins and technical pipelines built for performance.",
     tags: ["Blender", "Shaders", "Unity", "3D Pipelines"],
