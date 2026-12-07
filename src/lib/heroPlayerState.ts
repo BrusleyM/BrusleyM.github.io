@@ -111,8 +111,9 @@ export function advanceBurst(state: PlayerState, elapsedSeconds: number): Player
     return { ...state, idleFrame: Math.round(burst.from + (burst.to - burst.from) * eased), burst: { ...burst, seconds } };
   }
 
-  const openFrame = openFrameAt(burst.frames, seconds - alignSeconds);
-  if (openFrame === null) return { ...state, idleFrame: burst.to, burst: null };
+  const scheduled = openFrameAt(burst.frames, seconds - alignSeconds);
+  if (scheduled === null && burst.openFrame === 0) return { ...state, idleFrame: burst.to, burst: null };
+  const openFrame = scheduled ?? 0;
   return { ...state, idleFrame: burst.to, burst: { ...burst, seconds, openFrame } };
 }
 

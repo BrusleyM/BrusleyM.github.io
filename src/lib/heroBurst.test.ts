@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { heroBurst } from "./heroConfig.ts";
+import { heroBurst, heroMotion } from "./heroConfig.ts";
 import {
   advanceBurst,
   beatPlayer,
@@ -40,6 +40,17 @@ test("a burst eases the spin to the matching frame, opens, holds and closes in r
   assert.deepEqual(alignment, [...alignment].sort((a, b) => b - a));
   assert.equal(end.burst, null);
   assert.deepEqual(visibleFrame(end), { source: "idle", index: 5 });
+});
+
+test("a stalled screen still shows the assembled frame before the spin returns", () => {
+  let state = startBurst(testConfig, { ...initialPlayerState(testConfig), idleFrame: 5 }, explosion);
+  const drawn: string[] = [];
+  while (state.burst) {
+    state = advanceBurst(state, heroMotion.longestStepSeconds);
+    const frame = visibleFrame(state);
+    if (frame.source !== "grid") drawn.push(`${frame.source} ${frame.index}`);
+  }
+  assert.deepEqual(drawn.slice(-2), ["burst 0", "idle 5"]);
 });
 
 test("the fully open frame is held for the configured time", () => {

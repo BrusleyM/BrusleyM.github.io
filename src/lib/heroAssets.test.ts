@@ -28,6 +28,7 @@ test("the committed explosion fits its budget and every frame exists on disk", (
   if (!config) return;
   const explosion = parseExplosionManifest(JSON.parse(readFileSync(`${publicDirectory}/hero/explosion.json`, "utf8")), config);
   assert.notEqual(explosion, null);
+  assert.deepEqual([explosion?.width, explosion?.height], [config.width * 1.05, config.height * 1.05]);
   const missing = Array.from({ length: explosion?.frames ?? 0 }, (_, index) => burstFramePath(index)).filter(
     (path) => !existsSync(`${publicDirectory}${path}`),
   );
