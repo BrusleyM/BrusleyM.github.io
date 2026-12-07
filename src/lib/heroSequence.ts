@@ -75,10 +75,8 @@ export function planRender(
   config: HeroSequenceConfig,
   displayWidthCssPixels: number,
   devicePixelRatio: number,
-  hoverCapable: boolean,
 ): RenderPlan | null {
-  const candidates = hoverCapable ? [true, false] : [false];
-  const includeGrid = candidates.find((withGrid) => budgetSize(config, withGrid) >= heroLimits.minRenderSize);
+  const includeGrid = [true, false].find((withGrid) => budgetSize(config, withGrid) >= heroLimits.minRenderSize);
   if (includeGrid === undefined) return null;
   return { size: renderSizeFor(config, displayWidthCssPixels, devicePixelRatio, includeGrid), includeGrid };
 }

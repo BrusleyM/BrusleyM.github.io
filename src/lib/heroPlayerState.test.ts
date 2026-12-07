@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  advanceIdle,
   advancePlayerState,
   approach,
   approachGridPosition,
+  beatPlayer,
   initialPlayerState,
   isEasing,
   isSameFrame,
@@ -13,6 +13,7 @@ import {
   visibleFrame,
   type PlayerState,
 } from "./heroPlayerState.ts";
+import { heroMotion } from "./heroConfig.ts";
 import { pointerToGridPosition } from "./heroSequence.ts";
 import { testConfig } from "./testConfig.ts";
 
@@ -49,7 +50,7 @@ test("every idle beat moves exactly one frame and turns around at both ends", ()
   let state = initialPlayerState(config);
   const played = [state.idleFrame];
   for (let beat = 0; beat < 6; beat += 1) {
-    state = advanceIdle(config, state);
+    state = beatPlayer(config, state);
     played.push(state.idleFrame);
   }
   assert.deepEqual(played, [1, 2, 1, 0, 1, 2, 1]);
@@ -57,7 +58,7 @@ test("every idle beat moves exactly one frame and turns around at both ends", ()
 
 test("a single idle frame never moves", () => {
   const config = { ...testConfig, idleFrames: 1 };
-  assert.equal(advanceIdle(config, initialPlayerState(config)).idleFrame, 0);
+  assert.equal(beatPlayer(config, initialPlayerState(config)).idleFrame, 0);
 });
 
 test("steering starts from the pose the idle loop was showing", () => {
@@ -80,9 +81,34 @@ test("a steered player eases toward the pointer and settles exactly", () => {
   assert.deepEqual(state.position, { yaw: 8, pitch: 4 });
 });
 
-test("idle beats are ignored while the pointer steers", () => {
-  const steered = steerPlayer(testConfig, initialPlayerState(testConfig), { yaw: 8, pitch: 4 });
-  assert.equal(advanceIdle(testConfig, steered), steered);
+function beats(state: PlayerState, count: number) {
+  let next = state;
+  for (let beat = 0; beat < count; beat += 1) next = beatPlayer(testConfig, next);
+  return next;
+}
+
+const restBeats = heroMotion.pointerRestSeconds * heroMotion.idleFramesPerSecond;
+
+test("the core holds the pointer pose while the rest delay has not passed", () => {
+  const steered = steerPlayer(testConfig, initialPlayerState(testConfig), { yaw: 8, pitch: 2 });
+  const waiting = beats(steered, restBeats - 1);
+  assert.deepEqual(waiting.target, { yaw: 8, pitch: 2 });
+  assert.deepEqual(visibleFrame(waiting), visibleFrame(steered));
+});
+
+test("a resting pointer hands the core back to the spin from the angle on screen", () => {
+  let state = steerPlayer(testConfig, initialPlayerState(testConfig), { yaw: 8, pitch: 2 });
+  for (let step = 0; step < 600; step += 1) state = advancePlayerState(state, 1 / 60);
+  const rested = beats(state, restBeats);
+  assert.equal(rested.target, null);
+  assert.deepEqual(visibleFrame(rested), { source: "idle", index: 59 });
+  assert.equal(beatPlayer(testConfig, rested).idleFrame, 58);
+});
+
+test("moving the pointer again restarts the rest delay", () => {
+  const steered = steerPlayer(testConfig, initialPlayerState(testConfig), { yaw: 8, pitch: 2 });
+  const moved = steerPlayer(testConfig, beats(steered, restBeats - 1), { yaw: 0, pitch: 2 });
+  assert.deepEqual(beats(moved, restBeats - 1).target, { yaw: 0, pitch: 2 });
 });
 
 test("releasing the pointer resumes the idle loop from the pose on screen", () => {
@@ -91,7 +117,7 @@ test("releasing the pointer resumes the idle loop from the pose on screen", () =
   const released = releasePlayer(testConfig, state);
   assert.deepEqual(visibleFrame(released), { source: "idle", index: 59 });
   assert.equal(isEasing(released), false);
-  assert.equal(advanceIdle(testConfig, released).idleFrame, 58);
+  assert.equal(beatPlayer(testConfig, released).idleFrame, 58);
 });
 
 test("releasing a player that was never steered changes nothing", () => {

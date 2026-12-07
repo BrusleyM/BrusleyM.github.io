@@ -17,6 +17,8 @@ export const posterSize = 1200;
 
 export const heroMotion = {
   idleFramesPerSecond: 10,
+  pointerRestSeconds: 1.5,
+  dragThresholdPixels: 8,
   positionRatePerSecond: 8,
   settleEpsilon: 0.002,
   longestStepSeconds: 0.25,
@@ -34,5 +36,4 @@ export const heroLimits = {
 } as const;
 
 export const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
-export const hoverCapableQuery = "(hover: hover) and (pointer: fine)";
 export const coarsePointerQuery = "(pointer: coarse)";

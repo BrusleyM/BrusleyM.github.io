@@ -1,13 +1,24 @@
-import { advanceIdle, advancePlayerState, initialPlayerState, isEasing, releasePlayer, steerPlayer, type PlayerState } from "./heroPlayerState.ts";
+import {
+  advancePlayerState,
+  beatPlayer,
+  initialPlayerState,
+  isEasing,
+  isSameFrame,
+  isSidewaysDrag,
+  releasePlayer,
+  steerPlayer,
+  visibleFrame,
+  type PlayerState,
+} from "./heroPlayerState.ts";
 import type { HeroSequenceConfig } from "./heroConfig.ts";
 import { closeBitmaps } from "./heroFrameLoader.ts";
 import { createHeroRenderer } from "./heroRenderer.ts";
 import { createHeroScheduler } from "./heroScheduler.ts";
-import { pointerToGridPosition, type GridPosition } from "./heroSequence.ts";
+import { pointerToGridPosition } from "./heroSequence.ts";
 
 export type HeroPlayerOptions = {
   canvas: HTMLCanvasElement;
-  hoverArea: Element | null;
+  coreArea: Element | null;
   config: HeroSequenceConfig;
   renderSize: number;
   idleFrames: ImageBitmap[];
@@ -15,7 +26,7 @@ export type HeroPlayerOptions = {
 };
 
 export function startHeroPlayer(options: HeroPlayerOptions) {
-  const { canvas, hoverArea, config, renderSize, idleFrames, loadGridFrames } = options;
+  const { canvas, coreArea, config, renderSize, idleFrames, loadGridFrames } = options;
   const renderer = createHeroRenderer(canvas, renderSize, idleFrames);
   if (!renderer) {
     closeBitmaps(idleFrames);
@@ -23,7 +34,7 @@ export function startHeroPlayer(options: HeroPlayerOptions) {
   }
 
   let state: PlayerState = initialPlayerState(config);
-  let pointerTarget: GridPosition | null = null;
+  let pressedAt: { x: number; y: number } | null = null;
   let gridRequested = false;
   let gridReady = false;
   let stopped = false;
@@ -32,9 +43,9 @@ export function startHeroPlayer(options: HeroPlayerOptions) {
   const scheduler = createHeroScheduler({
     visibilityTarget: canvas,
     beat: () => {
-      const previous = state;
-      state = advanceIdle(config, state);
-      return state !== previous;
+      const previous = visibleFrame(state);
+      state = beatPlayer(config, state);
+      return !isSameFrame(previous, visibleFrame(state));
     },
     tick: (elapsedSeconds) => {
       state = advancePlayerState(state, elapsedSeconds);
@@ -42,12 +53,6 @@ export function startHeroPlayer(options: HeroPlayerOptions) {
       return isEasing(state);
     },
   });
-
-  const steerTowardPointer = () => {
-    if (!gridReady || !pointerTarget) return;
-    state = steerPlayer(config, state, pointerTarget);
-    scheduler.wake();
-  };
 
   const requestGrid = async () => {
     if (!loadGridFrames || gridRequested) return;
@@ -60,39 +65,54 @@ export function startHeroPlayer(options: HeroPlayerOptions) {
     }
     renderer.attachGrid(frames);
     gridReady = true;
-    steerTowardPointer();
+    scheduler.wake();
   };
 
   const followPointer = (event: Event) => {
     const pointer = event as PointerEvent;
-    if (pointer.pointerType === "touch") return;
+    if (pressedAt && !isSidewaysDrag(pointer.clientX - pressedAt.x, pointer.clientY - pressedAt.y)) return;
+    pressedAt = null;
     void requestGrid();
+    if (!gridReady) return;
     const bounds = canvas.getBoundingClientRect();
     if (bounds.width === 0 || bounds.height === 0) return;
-    pointerTarget = pointerToGridPosition(
+    const target = pointerToGridPosition(
       config,
       ((pointer.clientX - bounds.left) / bounds.width) * 2 - 1,
       ((pointer.clientY - bounds.top) / bounds.height) * 2 - 1,
     );
-    steerTowardPointer();
+    state = steerPlayer(config, state, target);
+    scheduler.wake();
   };
 
   const releasePointer = () => {
-    pointerTarget = null;
+    pressedAt = null;
     state = releasePlayer(config, state);
     scheduler.wake();
   };
 
-  hoverArea?.addEventListener("pointerenter", followPointer);
-  hoverArea?.addEventListener("pointermove", followPointer);
-  hoverArea?.addEventListener("pointerleave", releasePointer);
+  const rememberPress = (event: Event) => {
+    const pointer = event as PointerEvent;
+    if (pointer.pointerType !== "mouse") pressedAt = { x: pointer.clientX, y: pointer.clientY };
+  };
+
+  const releaseLiftedPointer = (event: Event) => {
+    if ((event as PointerEvent).pointerType !== "mouse") releasePointer();
+  };
+
+  const pointerListeners = [
+    ["pointerdown", rememberPress],
+    ["pointermove", followPointer],
+    ["pointerup", releaseLiftedPointer],
+    ["pointercancel", releasePointer],
+    ["pointerleave", releasePointer],
+  ] as const;
+  for (const [type, listener] of pointerListeners) coreArea?.addEventListener(type, listener);
 
   return {
     stop: () => {
       stopped = true;
-      hoverArea?.removeEventListener("pointerenter", followPointer);
-      hoverArea?.removeEventListener("pointermove", followPointer);
-      hoverArea?.removeEventListener("pointerleave", releasePointer);
+      for (const [type, listener] of pointerListeners) coreArea?.removeEventListener(type, listener);
       scheduler.stop();
       renderer.dispose();
     },

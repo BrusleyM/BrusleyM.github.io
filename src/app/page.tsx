@@ -41,7 +41,7 @@ export default function HomePage() {
             </div>
           </div>
           <div className="core-stage">
-            <CyanCoreSequence hoverAreaId="home" />
+            <CyanCoreSequence />
             <div className="core-label">
               <span>Cyan Core</span>
               <small>Real-time systems / 001</small>

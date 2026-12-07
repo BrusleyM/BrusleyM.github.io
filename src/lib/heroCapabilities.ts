@@ -1,4 +1,4 @@
-import { coarsePointerQuery, heroLimits, hoverCapableQuery, reducedMotionQuery } from "./heroConfig.ts";
+import { coarsePointerQuery, heroLimits, reducedMotionQuery } from "./heroConfig.ts";
 
 type NavigatorHints = Navigator & {
   deviceMemory?: number;
@@ -12,10 +12,6 @@ export function deviceCanPlaySequence() {
   const narrowTouch = matchMedia(coarsePointerQuery).matches && window.innerWidth < heroLimits.narrowTouchWidth;
   const lowMemory = (hints.deviceMemory ?? Infinity) <= heroLimits.lowMemoryGigabytes;
   return !(narrowTouch && lowMemory);
-}
-
-export function deviceCanTrackHover() {
-  return matchMedia(hoverCapableQuery).matches;
 }
 
 export function watchReducedMotion(onReduced: () => void) {
