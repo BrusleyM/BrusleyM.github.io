@@ -155,3 +155,18 @@ test("logs never contain what the visitor typed or any address", async () => {
   await handleContact(post(visitor), setup({ usage: memoryUsageStore({ broken: true }), log: (e) => logged.push(e) }).dependencies);
   assert.doesNotMatch(logged.join("\n"), /@|Ada|spam\.example|203\.0\.113/);
 });
+
+test("every answer is uncacheable and not content sniffed", async () => {
+  const requests = [post(visitor), post(visitor, { origin: "https://evil.example" }), post(null, {}, "OPTIONS"), post(null, {}, "GET")];
+  for (const request of requests) {
+    const { headers } = await handleContact(request, setup().dependencies);
+    assert.equal(headers.get("x-content-type-options"), "nosniff");
+    assert.equal(headers.get("cache-control"), "no-store");
+  }
+});
+
+test("emails are sent as plain text only", async () => {
+  const { dependencies, sender } = setup();
+  await handleContact(post({ ...visitor, message: "<img src=x onerror=alert(1)> and more text" }), dependencies);
+  for (const email of sender.sent) assert.deepEqual(Object.keys(email).filter((key) => key === "html"), []);
+});

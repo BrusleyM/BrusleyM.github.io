@@ -108,7 +108,7 @@ async function statusFor(request: Request, dependencies: ContactDependencies): P
 }
 
 export async function handleContact(request: Request, dependencies: ContactDependencies): Promise<Response> {
-  const headers: Record<string, string> = { "Cache-Control": "no-store", Vary: "Origin" };
+  const headers: Record<string, string> = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", Vary: "Origin" };
   if (request.headers.get("origin") !== dependencies.allowedOrigin) {
     return Response.json({ ok: false }, { status: 403, headers });
   }
