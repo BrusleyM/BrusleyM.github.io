@@ -352,7 +352,8 @@ textarea:focus-visible,
   width: min(100%, 560px);
   aspect-ratio: 1;
   justify-self: center;
-  pointer-events: none;
+  border-radius: 50%;
+  touch-action: pan-y;
 }
 
 .core-stage img,
@@ -361,6 +362,7 @@ textarea:focus-visible,
   inset: 0;
   width: 100%;
   height: 100%;
+  border-radius: inherit;
   mask-image: radial-gradient(closest-side, #000 88%, transparent);
   mix-blend-mode: lighten;
   object-fit: cover;

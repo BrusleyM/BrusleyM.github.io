@@ -70,29 +70,25 @@ test("a large manifest shrinks the render size to stay within the decoded byte b
   assert.ok(size * size * 4 * (100 + 225) <= 150_000_000);
 });
 
-test("the grid frames only count toward the budget on hover-capable devices", () => {
+test("the grid frames only count toward the budget when they are included", () => {
   const large = { ...testConfig, width: 4000, height: 4000, idleFrames: 100, gridYaw: 15, gridPitch: 15 };
   assert.ok(renderSizeFor(large, 3000, 1.5, false) > renderSizeFor(large, 3000, 1.5, true));
 });
 
-test("a hover-capable device with a normal manifest plans the grid at a budgeted size", () => {
-  assert.deepEqual(planRender(testConfig, 500, 1, true), { size: 500, includeGrid: true });
-  assert.equal(planRender(testConfig, 500, 2, true)?.size, 597);
+test("a normal manifest plans the grid at a budgeted size", () => {
+  assert.deepEqual(planRender(testConfig, 500, 1), { size: 500, includeGrid: true });
+  assert.equal(planRender(testConfig, 500, 2)?.size, 597);
 });
 
-test("a device without hover never plans the grid", () => {
-  assert.equal(planRender(testConfig, 500, 1, false)?.includeGrid, false);
-});
-
-test("a hover-capable device falls back to idle only when the grid would shrink frames below the minimum", () => {
+test("the plan falls back to idle only when the grid would shrink frames below the minimum", () => {
   const heavyGrid = { ...testConfig, gridYaw: 20, gridPitch: 17 };
-  assert.equal(planRender(heavyGrid, 500, 1, true)?.includeGrid, false);
+  assert.equal(planRender(heavyGrid, 500, 1)?.includeGrid, false);
 });
 
 test("a manifest too heavy even for idle frames plans nothing so the poster stays", () => {
   const absurd = { ...testConfig, idleFrames: 1_000_000_000 };
-  assert.equal(planRender(absurd, 500, 1, true), null);
-  assert.equal(planRender(absurd, 500, 1, false), null);
+  assert.equal(planRender(absurd, 500, 1), null);
+  assert.equal(planRender(absurd, 500, 1), null);
 });
 
 const yawOnlyConfig = { ...testConfig, gridPitch: 1 };
@@ -115,8 +111,8 @@ test("a yaw-only grid lists one path per yaw column", () => {
 });
 
 test("a yaw-only grid leaves room in the budget for larger frames than a full grid", () => {
-  const yawOnly = planRender(yawOnlyConfig, 2000, 1.5, true);
-  const full = planRender(testConfig, 2000, 1.5, true);
+  const yawOnly = planRender(yawOnlyConfig, 2000, 1.5);
+  const full = planRender(testConfig, 2000, 1.5);
   assert.deepEqual(yawOnly, { size: 737, includeGrid: true });
   assert.deepEqual(full, { size: 597, includeGrid: true });
 });

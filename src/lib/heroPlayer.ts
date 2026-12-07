@@ -1,4 +1,14 @@
-import { advanceIdle, advancePlayerState, initialPlayerState, isEasing, releasePlayer, steerPlayer, type PlayerState } from "./heroPlayerState.ts";
+import {
+  advancePlayerState,
+  beatPlayer,
+  initialPlayerState,
+  isEasing,
+  isSameFrame,
+  releasePlayer,
+  steerPlayer,
+  visibleFrame,
+  type PlayerState,
+} from "./heroPlayerState.ts";
 import type { HeroSequenceConfig } from "./heroConfig.ts";
 import { closeBitmaps } from "./heroFrameLoader.ts";
 import { createHeroRenderer } from "./heroRenderer.ts";
@@ -7,7 +17,7 @@ import { pointerToGridPosition, type GridPosition } from "./heroSequence.ts";
 
 export type HeroPlayerOptions = {
   canvas: HTMLCanvasElement;
-  hoverArea: Element | null;
+  coreArea: Element | null;
   config: HeroSequenceConfig;
   renderSize: number;
   idleFrames: ImageBitmap[];
@@ -15,7 +25,7 @@ export type HeroPlayerOptions = {
 };
 
 export function startHeroPlayer(options: HeroPlayerOptions) {
-  const { canvas, hoverArea, config, renderSize, idleFrames, loadGridFrames } = options;
+  const { canvas, coreArea, config, renderSize, idleFrames, loadGridFrames } = options;
   const renderer = createHeroRenderer(canvas, renderSize, idleFrames);
   if (!renderer) {
     closeBitmaps(idleFrames);
@@ -32,9 +42,9 @@ export function startHeroPlayer(options: HeroPlayerOptions) {
   const scheduler = createHeroScheduler({
     visibilityTarget: canvas,
     beat: () => {
-      const previous = state;
-      state = advanceIdle(config, state);
-      return state !== previous;
+      const previous = visibleFrame(state);
+      state = beatPlayer(config, state);
+      return !isSameFrame(previous, visibleFrame(state));
     },
     tick: (elapsedSeconds) => {
       state = advancePlayerState(state, elapsedSeconds);
@@ -65,7 +75,6 @@ export function startHeroPlayer(options: HeroPlayerOptions) {
 
   const followPointer = (event: Event) => {
     const pointer = event as PointerEvent;
-    if (pointer.pointerType === "touch") return;
     void requestGrid();
     const bounds = canvas.getBoundingClientRect();
     if (bounds.width === 0 || bounds.height === 0) return;
@@ -83,16 +92,22 @@ export function startHeroPlayer(options: HeroPlayerOptions) {
     scheduler.wake();
   };
 
-  hoverArea?.addEventListener("pointerenter", followPointer);
-  hoverArea?.addEventListener("pointermove", followPointer);
-  hoverArea?.addEventListener("pointerleave", releasePointer);
+  const releaseLiftedPointer = (event: Event) => {
+    if ((event as PointerEvent).pointerType !== "mouse") releasePointer();
+  };
+
+  const pointerListeners = [
+    ["pointermove", followPointer],
+    ["pointerup", releaseLiftedPointer],
+    ["pointercancel", releasePointer],
+    ["pointerleave", releasePointer],
+  ] as const;
+  for (const [type, listener] of pointerListeners) coreArea?.addEventListener(type, listener);
 
   return {
     stop: () => {
       stopped = true;
-      hoverArea?.removeEventListener("pointerenter", followPointer);
-      hoverArea?.removeEventListener("pointermove", followPointer);
-      hoverArea?.removeEventListener("pointerleave", releasePointer);
+      for (const [type, listener] of pointerListeners) coreArea?.removeEventListener(type, listener);
       scheduler.stop();
       renderer.dispose();
     },

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { deviceCanPlaySequence, deviceCanTrackHover, watchReducedMotion } from "@/lib/heroCapabilities";
+import { deviceCanPlaySequence, watchReducedMotion } from "@/lib/heroCapabilities";
 import { heroPaths, posterSize } from "@/lib/heroConfig";
 import { fetchHeroManifest, loadGridBitmaps, loadIdleBitmaps } from "@/lib/heroFrameLoader";
 import { startHeroPlayer, type HeroPlayer } from "@/lib/heroPlayer";
@@ -20,7 +20,7 @@ function afterFirstPaint(task: () => void) {
   return () => window.clearTimeout(handle);
 }
 
-export default function CyanCoreSequence({ hoverAreaId }: { hoverAreaId: string }) {
+export default function CyanCoreSequence() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [playing, setPlaying] = useState(false);
 
@@ -41,14 +41,14 @@ export default function CyanCoreSequence({ hoverAreaId }: { hoverAreaId: string 
     const cancelScheduledLoad = afterFirstPaint(async () => {
       const config = await fetchHeroManifest(abort.signal);
       if (!config) return;
-      const plan = planRender(config, canvas.clientWidth, window.devicePixelRatio, deviceCanTrackHover());
+      const plan = planRender(config, canvas.clientWidth, window.devicePixelRatio);
       if (!plan) return;
       const renderSize = plan.size;
       const idleFrames = await loadIdleBitmaps(config, renderSize, abort.signal);
       if (!idleFrames) return;
       player = startHeroPlayer({
         canvas,
-        hoverArea: document.getElementById(hoverAreaId),
+        coreArea: canvas.parentElement,
         config,
         renderSize,
         idleFrames,
@@ -63,7 +63,7 @@ export default function CyanCoreSequence({ hoverAreaId }: { hoverAreaId: string 
       unwatchReducedMotion();
       stopPlaying();
     };
-  }, [hoverAreaId]);
+  }, []);
 
   return (
     <>

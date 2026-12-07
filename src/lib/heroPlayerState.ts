@@ -6,20 +6,21 @@ export type PlayerState = {
   target: GridPosition | null;
   idleFrame: number;
   idleDirection: 1 | -1;
+  restedBeats: number;
 };
 
 export type VisibleFrame = { source: "idle"; index: number } | { source: "grid"; yaw: number; pitch: number };
 
 export function initialPlayerState(config: HeroSequenceConfig): PlayerState {
   const centre = centreGridPosition(config);
-  return { position: centre, target: null, idleFrame: idleFrameForYaw(config, centre.yaw), idleDirection: 1 };
+  return { position: centre, target: null, idleFrame: idleFrameForYaw(config, centre.yaw), idleDirection: 1, restedBeats: 0 };
 }
 
 export function steerPlayer(config: HeroSequenceConfig, state: PlayerState, target: GridPosition): PlayerState {
   const position = state.target
     ? state.position
     : { yaw: yawForIdleFrame(config, state.idleFrame), pitch: centreGridPosition(config).pitch };
-  return { ...state, position, target };
+  return { ...state, position, target, restedBeats: 0 };
 }
 
 export function releasePlayer(config: HeroSequenceConfig, state: PlayerState): PlayerState {
@@ -27,8 +28,15 @@ export function releasePlayer(config: HeroSequenceConfig, state: PlayerState): P
   return { ...state, target: null, idleFrame: idleFrameForYaw(config, state.position.yaw) };
 }
 
-export function advanceIdle(config: HeroSequenceConfig, state: PlayerState): PlayerState {
-  if (state.target || config.idleFrames < 2) return state;
+export function beatPlayer(config: HeroSequenceConfig, state: PlayerState): PlayerState {
+  if (!state.target) return spinOneFrame(config, state);
+  const restedBeats = state.restedBeats + 1;
+  if (restedBeats < heroMotion.pointerRestSeconds * heroMotion.idleFramesPerSecond) return { ...state, restedBeats };
+  return releasePlayer(config, state);
+}
+
+function spinOneFrame(config: HeroSequenceConfig, state: PlayerState): PlayerState {
+  if (config.idleFrames < 2) return state;
   const ahead = state.idleFrame + state.idleDirection;
   const idleDirection = ahead < 0 || ahead >= config.idleFrames ? (state.idleDirection === 1 ? -1 : 1) : state.idleDirection;
   return { ...state, idleDirection, idleFrame: state.idleFrame + idleDirection };
