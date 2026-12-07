@@ -1,5 +1,3 @@
-import type { ExpertiseIconName } from "@/components/Icons";
-
 export type Cover = { src: string; srcSet: string; width: number; height: number; alt: string };
 
 const cover = (file: string, alt: string): Cover => ({
@@ -9,6 +7,8 @@ const cover = (file: string, alt: string): Cover => ({
   height: 714,
   alt,
 });
+
+export type ExpertiseIconName = "headset" | "code" | "network" | "cube";
 
 export const expertise: { no: string; icon: ExpertiseIconName; title: string; text: string; tags: string[] }[] = [
   {

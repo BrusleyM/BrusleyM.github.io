@@ -1,3 +1,6 @@
+import type { ReactNode } from "react";
+import type { ExpertiseIconName } from "@/data/content";
+
 export const Arrow = ({ down = false }: { down?: boolean }) => (
   <span aria-hidden="true">{down ? "↓" : "↗"}</span>
 );
@@ -15,7 +18,7 @@ export const Lock = () => (
   </svg>
 );
 
-const expertiseShapes = {
+const expertiseShapes: Record<ExpertiseIconName, ReactNode> = {
   headset: (
     <>
       <path d="M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3.5l-2-3h-3l-2 3H5a2 2 0 0 1-2-2z" />
@@ -35,8 +38,6 @@ const expertiseShapes = {
   ),
   cube: <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9" />,
 };
-
-export type ExpertiseIconName = keyof typeof expertiseShapes;
 
 export const ExpertiseIcon = ({ name }: { name: ExpertiseIconName }) => (
   <svg aria-hidden="true" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round">
