@@ -9,6 +9,7 @@ import {
   isEasing,
   needsRedraw,
 } from "./heroPlayerState.ts";
+import { pointerToGridPosition } from "./heroSequence.ts";
 import { testConfig } from "./testConfig.ts";
 
 test("approaching a target never overshoots and converges over time", () => {
@@ -101,4 +102,12 @@ test("a change smaller than the epsilon does not need drawing", () => {
   const before = describeFrame(testConfig, state);
   const after = describeFrame(testConfig, { ...state, position: { yaw: 4.0005, pitch: 2 } });
   assert.equal(needsRedraw(before, after), false);
+});
+
+test("a yaw-only player settles on its single pitch row after a vertical pointer target", () => {
+  const yawOnly = { ...testConfig, gridPitch: 1 };
+  let state = { ...initialPlayerState(yawOnly), target: pointerToGridPosition(yawOnly, 1, 1), mixTarget: 1 };
+  for (let step = 0; step < 600; step += 1) state = advancePlayerState(state, 1 / 60);
+  assert.deepEqual(state.position, { yaw: 8, pitch: 0 });
+  assert.equal(isEasing(state), false);
 });

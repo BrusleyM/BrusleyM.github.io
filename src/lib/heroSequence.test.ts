@@ -135,3 +135,35 @@ test("a manifest too heavy even for idle frames plans nothing so the poster stay
   assert.equal(planRender(absurd, 500, 1, true), null);
   assert.equal(planRender(absurd, 500, 1, false), null);
 });
+
+const yawOnlyConfig = { ...testConfig, gridPitch: 1 };
+
+test("a yaw-only grid has its centre on pitch zero", () => {
+  assert.deepEqual(centreGridPosition(yawOnlyConfig), { yaw: 4, pitch: 0 });
+});
+
+test("vertical pointer movement is ignored on a yaw-only grid", () => {
+  assert.equal(pointerToGridPosition(yawOnlyConfig, 0.5, -1).pitch, 0);
+  assert.equal(pointerToGridPosition(yawOnlyConfig, 0.5, 1).pitch, 0);
+  assert.equal(pointerToGridPosition(yawOnlyConfig, 0.5, 1).yaw, pointerToGridPosition(yawOnlyConfig, 0.5, -1).yaw);
+});
+
+test("a yaw-only grid blends only frames from its single pitch row", () => {
+  const layers = blendLayers(yawOnlyConfig, { yaw: 3.5, pitch: 0 });
+  assert.equal(layers.length, 2);
+  assert.ok(layers.every((layer) => layer.pitch === 0));
+});
+
+test("a yaw-only grid lists one path per yaw column", () => {
+  const paths = gridFramePaths(yawOnlyConfig);
+  assert.equal(paths.length, 9);
+  assert.equal(paths[0], "/hero/grid/g_0_0.webp");
+  assert.equal(paths[8], "/hero/grid/g_0_8.webp");
+});
+
+test("a yaw-only grid leaves room in the budget for larger frames than a full grid", () => {
+  const yawOnly = planRender(yawOnlyConfig, 2000, 1.5, true);
+  const full = planRender(testConfig, 2000, 1.5, true);
+  assert.equal(yawOnly?.includeGrid, true);
+  assert.ok((yawOnly?.size ?? 0) > (full?.size ?? 0));
+});
