@@ -5,7 +5,7 @@ import { ContactForm } from "@/components/ContactForm";
 import { Footer } from "@/components/Footer";
 import { Arrow, Chevron, Lock } from "@/components/Icons";
 import { Nav } from "@/components/Nav";
-import { Chips, SectionTitle, TechnicalVisual } from "@/components/Parts";
+import { CardMedia, Chips, SectionTitle } from "@/components/Parts";
 import { clientWork, confidentialWork, expertise, philosophy, projects } from "@/data/content";
 import { caseStudyHref, publishedSlugs } from "@/data/publishedCaseStudies";
 import { site } from "@/data/site";
@@ -111,7 +111,7 @@ export default function HomePage() {
           <div className="work-grid">
             {clientWork.map((work) => (
               <article className="work-card" key={work.client}>
-                <TechnicalVisual type={work.visual} label={work.client} />
+                <CardMedia media={work.media} label={work.client} />
                 <div className="work-content">
                   <p className="work-code">{work.code}</p>
                   <h3>{work.title}</h3>
@@ -143,7 +143,7 @@ export default function HomePage() {
             <div className="projects-list">
               {projects.map((project, index) => (
                 <article className={`project-row ${index % 2 ? "reverse" : ""}`} key={project.slug}>
-                  <TechnicalVisual type={project.visual} label={project.name} />
+                  <CardMedia media={project.media} label={project.name} />
                   <div className="project-content">
                     <p className="eyebrow">
                       {project.no} / {project.label}

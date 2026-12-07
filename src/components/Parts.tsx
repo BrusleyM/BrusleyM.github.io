@@ -1,4 +1,18 @@
 import type { ReactNode } from "react";
+import type { Cover, Visual } from "@/data/content";
+
+const coverSizes = "(max-width: 900px) 100vw, 660px";
+
+export function CardMedia({ media, label }: { media: Cover | Visual; label: string }) {
+  if (typeof media === "string") {
+    return <TechnicalVisual type={media} label={label} />;
+  }
+  return (
+    <picture className="cover">
+      <img {...media} sizes={coverSizes} alt={media.alt} loading="lazy" decoding="async" />
+    </picture>
+  );
+}
 
 export const Chip = ({ children }: { children: ReactNode }) => (
   <span className="chip">{children}</span>
@@ -32,7 +46,7 @@ export function SectionTitle({
   );
 }
 
-export function TechnicalVisual({ type, label }: { type: string; label: string }) {
+function TechnicalVisual({ type, label }: { type: string; label: string }) {
   return (
     <div className={`technical-visual ${type}`} role="img" aria-label={`${label} image placeholder`}>
       <div className="visual-grid" />

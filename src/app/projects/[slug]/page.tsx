@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Footer } from "@/components/Footer";
 import { Arrow } from "@/components/Icons";
 import { Nav } from "@/components/Nav";
-import { Chips, SectionTitle, TechnicalVisual } from "@/components/Parts";
+import { CardMedia, Chips, SectionTitle } from "@/components/Parts";
 import { caseStudyHref, caseStudyRouteParams, findNextPublished, publishedCaseStudies } from "@/data/publishedCaseStudies";
 
 export const generateStaticParams = caseStudyRouteParams;
@@ -38,7 +38,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/projects/[sl
               <span>{study.kicker}</span>
             </div>
           </div>
-          <TechnicalVisual type={`${project.visual} hero-${project.visual}`} label={project.name} />
+          <CardMedia media={project.media} label={project.name} />
         </section>
 
         <section className="case-section wrap case-overview">
