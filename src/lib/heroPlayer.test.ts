@@ -37,21 +37,26 @@ function playingCore() {
   const grid = Array.from({ length: testConfig.gridPitch }, () =>
     Array.from({ length: testConfig.gridYaw }, (_, yaw) => bitmapNamed(`grid ${yaw}`)),
   );
+  let gridLoads = 0;
   startHeroPlayer({
     canvas: canvas as unknown as HTMLCanvasElement,
     coreArea,
     config: testConfig,
     renderSize: 64,
     idleFrames,
-    loadGridFrames: async () => grid,
+    loadGridFrames: async () => {
+      gridLoads += 1;
+      return grid;
+    },
   });
   const paint = () => {
     for (let count = 0; count < 600 && frames.length > 0; count += 1) frames.shift()?.((clock += 16));
   };
   return {
     draws,
-    pointer: async (type: string, pointerType: string) => {
-      coreArea.dispatchEvent(Object.assign(new Event(type), { pointerType, clientX: 100, clientY: 50 }));
+    gridLoads: () => gridLoads,
+    pointer: async (type: string, pointerType: string, clientX = 100, clientY = 50) => {
+      coreArea.dispatchEvent(Object.assign(new Event(type), { pointerType, clientX, clientY }));
       await new Promise((resolve) => setImmediate(resolve));
       paint();
     },
@@ -66,26 +71,48 @@ test("the canvas holds a frame as soon as the player has started", () => {
   assert.deepEqual(playingCore().draws, ["idle 30"]);
 });
 
-test("dragging a finger across the core turns it and lifting resumes the spin", async () => {
+test("dragging a finger sideways turns the core and lifting resumes the spin", async () => {
   const core = playingCore();
+  await core.pointer("pointerdown", "touch", 40, 50);
+  await core.pointer("pointermove", "touch");
   await core.pointer("pointermove", "touch");
   assert.equal(core.draws.at(-1), "grid 8");
   await core.pointer("pointerup", "touch");
   core.spin();
-  assert.match(core.draws.at(-1) ?? "", /^idle 5/);
+  assert.equal(core.draws.at(-1), "idle 58");
+});
+
+test("a vertical swipe that starts on the core scrolls without loading the pointer frames", async () => {
+  const core = playingCore();
+  await core.pointer("pointerdown", "touch", 50, 50);
+  await core.pointer("pointermove", "touch", 53, 20);
+  await core.pointer("pointercancel", "touch", 53, 20);
+  assert.equal(core.gridLoads(), 0);
+  core.spin();
+  assert.equal(core.draws.at(-1), "idle 31");
 });
 
 test("releasing a mouse button keeps the core following the mouse", async () => {
   const core = playingCore();
+  await core.pointer("pointermove", "mouse");
   await core.pointer("pointermove", "mouse");
   await core.pointer("pointerup", "mouse");
   core.spin();
   assert.equal(core.draws.at(-1), "grid 8");
 });
 
-test("a pointer entering without moving leaves the core spinning", async () => {
+test("a mouse leaving the core resumes the spin from the pose on screen", async () => {
   const core = playingCore();
-  await core.pointer("pointerenter", "mouse");
+  await core.pointer("pointermove", "mouse");
+  await core.pointer("pointermove", "mouse");
+  await core.pointer("pointerleave", "mouse");
+  core.spin();
+  assert.equal(core.draws.at(-1), "idle 58");
+});
+
+test("frames that arrive after the pointer stopped do not turn the core", async () => {
+  const core = playingCore();
+  await core.pointer("pointermove", "mouse");
   core.spin();
   assert.equal(core.draws.at(-1), "idle 31");
 });

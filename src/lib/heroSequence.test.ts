@@ -88,7 +88,6 @@ test("the plan falls back to idle only when the grid would shrink frames below t
 test("a manifest too heavy even for idle frames plans nothing so the poster stays", () => {
   const absurd = { ...testConfig, idleFrames: 1_000_000_000 };
   assert.equal(planRender(absurd, 500, 1), null);
-  assert.equal(planRender(absurd, 500, 1), null);
 });
 
 const yawOnlyConfig = { ...testConfig, gridPitch: 1 };

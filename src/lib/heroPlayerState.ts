@@ -23,6 +23,10 @@ export function steerPlayer(config: HeroSequenceConfig, state: PlayerState, targ
   return { ...state, position, target, restedBeats: 0 };
 }
 
+export function isSidewaysDrag(deltaX: number, deltaY: number) {
+  return Math.abs(deltaX) >= heroMotion.dragThresholdPixels && Math.abs(deltaX) > Math.abs(deltaY);
+}
+
 export function releasePlayer(config: HeroSequenceConfig, state: PlayerState): PlayerState {
   if (!state.target) return state;
   return { ...state, target: null, idleFrame: idleFrameForYaw(config, state.position.yaw) };

@@ -4,6 +4,7 @@ import {
   initialPlayerState,
   isEasing,
   isSameFrame,
+  isSidewaysDrag,
   releasePlayer,
   steerPlayer,
   visibleFrame,
@@ -13,7 +14,7 @@ import type { HeroSequenceConfig } from "./heroConfig.ts";
 import { closeBitmaps } from "./heroFrameLoader.ts";
 import { createHeroRenderer } from "./heroRenderer.ts";
 import { createHeroScheduler } from "./heroScheduler.ts";
-import { pointerToGridPosition, type GridPosition } from "./heroSequence.ts";
+import { pointerToGridPosition } from "./heroSequence.ts";
 
 export type HeroPlayerOptions = {
   canvas: HTMLCanvasElement;
@@ -33,7 +34,7 @@ export function startHeroPlayer(options: HeroPlayerOptions) {
   }
 
   let state: PlayerState = initialPlayerState(config);
-  let pointerTarget: GridPosition | null = null;
+  let pressedAt: { x: number; y: number } | null = null;
   let gridRequested = false;
   let gridReady = false;
   let stopped = false;
@@ -53,12 +54,6 @@ export function startHeroPlayer(options: HeroPlayerOptions) {
     },
   });
 
-  const steerTowardPointer = () => {
-    if (!gridReady || !pointerTarget) return;
-    state = steerPlayer(config, state, pointerTarget);
-    scheduler.wake();
-  };
-
   const requestGrid = async () => {
     if (!loadGridFrames || gridRequested) return;
     gridRequested = true;
@@ -70,26 +65,35 @@ export function startHeroPlayer(options: HeroPlayerOptions) {
     }
     renderer.attachGrid(frames);
     gridReady = true;
-    steerTowardPointer();
+    scheduler.wake();
   };
 
   const followPointer = (event: Event) => {
     const pointer = event as PointerEvent;
+    if (pressedAt && !isSidewaysDrag(pointer.clientX - pressedAt.x, pointer.clientY - pressedAt.y)) return;
+    pressedAt = null;
     void requestGrid();
+    if (!gridReady) return;
     const bounds = canvas.getBoundingClientRect();
     if (bounds.width === 0 || bounds.height === 0) return;
-    pointerTarget = pointerToGridPosition(
+    const target = pointerToGridPosition(
       config,
       ((pointer.clientX - bounds.left) / bounds.width) * 2 - 1,
       ((pointer.clientY - bounds.top) / bounds.height) * 2 - 1,
     );
-    steerTowardPointer();
+    state = steerPlayer(config, state, target);
+    scheduler.wake();
   };
 
   const releasePointer = () => {
-    pointerTarget = null;
+    pressedAt = null;
     state = releasePlayer(config, state);
     scheduler.wake();
+  };
+
+  const rememberPress = (event: Event) => {
+    const pointer = event as PointerEvent;
+    if (pointer.pointerType !== "mouse") pressedAt = { x: pointer.clientX, y: pointer.clientY };
   };
 
   const releaseLiftedPointer = (event: Event) => {
@@ -97,6 +101,7 @@ export function startHeroPlayer(options: HeroPlayerOptions) {
   };
 
   const pointerListeners = [
+    ["pointerdown", rememberPress],
     ["pointermove", followPointer],
     ["pointerup", releaseLiftedPointer],
     ["pointercancel", releasePointer],

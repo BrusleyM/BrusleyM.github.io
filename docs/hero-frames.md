@@ -28,7 +28,7 @@ Needs `ffmpeg`, `ffprobe`, `cwebp` and Node 22.18 or newer. Output is staged and
 
 - The tone is baked in, so the page applies no live filter: the black point drops the clip's blue haze below the page colour and the white point dims the core. Frames are composited with `mix-blend-mode: lighten`; the CSS mask is opaque to 88 percent of the radius (the whole object) and only fades the floor reflection and the frame edge.
 - The object is about 468x530 px in the source, so 640 px frames are already native. At 560 CSS px on a 2x screen they are upscaled 1.75 times; sharper than that needs a higher resolution clip.
-- Quality 92 with sharp YUV makes `public/hero/` about 3.4 MB (about 2.0 MB at quality 80). With the grid, 81 frames at 640 px are 133 MB of the 150 MB budget. Touch devices load only the 48 idle frames; because the canvas now follows pixel ratios up to 3, a 3x phone decodes them at 640 px (79 MB) instead of about 510 px (50 MB).
+- Quality 92 with sharp YUV makes `public/hero/` about 3.4 MB (about 2.0 MB at quality 80). With the grid, 81 frames at 640 px are 133 MB of the 150 MB budget. Until the first drag or hover only the 48 idle frames are decoded; because the canvas follows pixel ratios up to 3, a 3x phone decodes them at 640 px (79 MB) instead of about 510 px (50 MB).
 
 ## Known limits
 
