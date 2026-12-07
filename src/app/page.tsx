@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import CyanCoreSequence from "@/components/CyanCoreSequence";
 import { ContactForm } from "@/components/ContactForm";
@@ -52,23 +53,17 @@ export default function HomePage() {
           <SectionTitle eyebrow="02 / About" title="Building systems that change how we learn and work." />
           <div className="about-grid">
             <div className="portrait">
-              <div className="portrait-figure">B</div>
-              <span>Portrait / Brusley</span>
-              <small>XR + SOFTWARE ENGINEER</small>
+              <Image {...site.portrait} alt={site.portrait.alt} />
             </div>
             <div className="about-copy">
               <p className="large">
-                I’m Brusley, a software engineer focused on the space where physical operations meet digital intelligence.
+                I’m a software engineer and an all-rounder, working across software development, DevOps engineering and
+                emerging technology.
               </p>
-              <div className="about-columns">
-                <p>
-                  My work spans immersive training, industrial simulation, AR product experiences and the software
-                  infrastructure beneath them.
-                </p>
-                <p>
-                  I care about clear thinking, resilient architecture and technology that performs when it leaves the lab.
-                </p>
-              </div>
+              <p className="about-detail">
+                I love playing games, so I gamify learning to help a workforce enjoy training, and I build systems that
+                tackle real issues, from medicine and digital twinning all the way to games.
+              </p>
               <div className="stats">
                 <div>
                   <strong>{String(clientWork.length + confidentialWork.length).padStart(2, "0")}</strong>
