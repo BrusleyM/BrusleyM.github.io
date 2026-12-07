@@ -2,6 +2,7 @@
 
 - Launch checklist not met: no privacy or terms page, no custom 404 page, no analytics, no spam protection on the contact form (matters once `formEndpoint` is set). Confirm Settings > Pages enforces HTTPS.
 - Security settings only the owner can change: turn on Settings > Code security > private vulnerability reporting (SECURITY.md relies on it), Dependabot alerts, and Settings > Pages > Enforce HTTPS. What Pages cannot do is in `docs/security.md`.
+- Once the analytics branch is merged, `src/data/externalSources.ts` should take the analytics origin from `site.analyticsEndpoint` instead of repeating it.
 - The browser tab icon (`src/app/icon.png`) is not the site's B mark; confirm it is the one you want.
 - Contact form without a `formEndpoint` only opens a mail draft, yet then says a reply is coming.
 - Pages cannot publish from a private repo on a free plan: make BrusleyM/BrusleyM.github.io public or confirm a paid plan, then set Settings > Pages > Source to GitHub Actions.
