@@ -5,7 +5,8 @@ import { trackedClick } from "@/lib/analytics";
 import CyanCoreSequence from "@/components/CyanCoreSequence";
 import { ContactForm } from "@/components/ContactForm";
 import { Footer } from "@/components/Footer";
-import { Arrow, Chevron, ExpertiseIcon, Lock } from "@/components/Icons";
+import { Arrow, Chevron, Lock } from "@/components/Icons";
+import { RotatableModel } from "@/components/RotatableModel";
 import { Nav } from "@/components/Nav";
 import { CardMedia, Chips, SectionTitle } from "@/components/Parts";
 import { clientWork, confidentialWork, expertise, philosophy, projects } from "@/data/content";
@@ -88,15 +89,13 @@ export default function HomePage() {
             <SectionTitle
               eyebrow="03 / Expertise"
               title="Across realities. Down to the system."
-              intro="A multidisciplinary practice built around real-time technology, software craft and useful outcomes."
+              intro="A multidisciplinary practice built around real-time technology, software craft and useful outcomes. Drag a model to turn it."
             />
             <div className="expertise-grid">
               {expertise.map((item) => (
                 <article className="expertise-card" key={item.title}>
                   <span className="card-number">{item.no}</span>
-                  <div className="expertise-icon">
-                    <ExpertiseIcon name={item.icon} />
-                  </div>
+                  <RotatableModel name={item.icon} title={item.title} />
                   <h3>{item.title}</h3>
                   <p>{item.text}</p>
                   <Chips tags={item.tags} />
