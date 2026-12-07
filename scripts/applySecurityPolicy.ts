@@ -1,14 +1,17 @@
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { externalSources } from "../src/data/externalSources.ts";
-import { withSecurityMeta } from "../src/lib/securityPolicy.ts";
+import { contentSecurityPolicyFor, withSecurityMeta } from "../src/lib/securityPolicy.ts";
 
 const exportFolder = "out";
 const pages = readdirSync(exportFolder, { recursive: true, encoding: "utf8" }).filter((file) => file.endsWith(".html"));
 if (!pages.length) throw new Error(`no exported pages found in ${exportFolder}`);
 
-for (const page of pages) {
+const documents = pages.map((page) => {
   const path = join(exportFolder, page);
-  writeFileSync(path, withSecurityMeta(readFileSync(path, "utf8"), externalSources));
-}
-console.log(`security policy applied to ${pages.length} pages`);
+  return { path, html: readFileSync(path, "utf8") };
+});
+const policy = contentSecurityPolicyFor(documents.map(({ html }) => html), externalSources);
+
+for (const { path, html } of documents) writeFileSync(path, withSecurityMeta(html, policy));
+console.log(`security policy applied to ${documents.length} pages`);

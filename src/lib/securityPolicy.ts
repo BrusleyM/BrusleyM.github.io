@@ -13,18 +13,20 @@ const decodeAttribute = (value: string) =>
 
 const hashSource = (content: string) => `'sha256-${createHash("sha256").update(content).digest("base64")}'`;
 
-function uniqueHashes(html: string, pattern: RegExp, read: (value: string) => string = (value) => value) {
-  return [...new Set([...html.matchAll(pattern)].map((match) => hashSource(read(match[1]))))];
+function uniqueHashes(documents: string[], pattern: RegExp, read: (value: string) => string = (value) => value) {
+  const contents = documents.flatMap((html) => [...html.matchAll(pattern)].map((match) => read(match[1])));
+  return [...new Set(contents.map(hashSource))].sort();
 }
 
 export type ExternalSources = { script: string[]; connect: string[]; image: string[] };
 
-export function contentSecurityPolicyFor(html: string, external: ExternalSources) {
-  const attributeHashes = uniqueHashes(html.replace(scriptOrStyleElement, ""), styleAttribute, decodeAttribute);
+export function contentSecurityPolicyFor(pages: string[], external: ExternalSources) {
+  const markup = pages.map((html) => html.replace(scriptOrStyleElement, ""));
+  const attributeHashes = uniqueHashes(markup, styleAttribute, decodeAttribute);
   const directives = {
     "default-src": ["'none'"],
-    "script-src": ["'self'", ...external.script, ...uniqueHashes(html, inlineScript)],
-    "style-src": ["'self'", ...uniqueHashes(html, inlineStyle)],
+    "script-src": ["'self'", ...external.script, ...uniqueHashes(pages, inlineScript)],
+    "style-src": ["'self'", ...uniqueHashes(pages, inlineStyle)],
     "style-src-attr": attributeHashes.length ? ["'unsafe-hashes'", ...attributeHashes] : ["'none'"],
     "img-src": ["'self'", ...external.image],
     "font-src": ["'self'"],
@@ -38,11 +40,11 @@ export function contentSecurityPolicyFor(html: string, external: ExternalSources
     .join("; ");
 }
 
-export function withSecurityMeta(html: string, external: ExternalSources) {
+export function withSecurityMeta(html: string, policy: string) {
   const charset = html.match(charsetMeta);
   if (!charset) throw new Error("cannot place the security policy: the page has no charset meta tag");
   const meta =
-    `<meta http-equiv="Content-Security-Policy" content="${contentSecurityPolicyFor(html, external)}"/>` +
+    `<meta http-equiv="Content-Security-Policy" content="${policy}"/>` +
     `<meta name="referrer" content="${referrerPolicy}"/>`;
   return html.replace(charsetMeta, () => `${charset[0]}${meta}`);
 }
