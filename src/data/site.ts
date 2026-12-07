@@ -8,7 +8,7 @@ export const site = {
   shareImage: { url: "/share-image.jpg", width: 1200, height: 630, alt: `${name}, ${role}` },
   description: "Immersive training, simulation and intelligent systems.",
   email: "",
-  linkedin: "",
+  linkedin: "https://www.linkedin.com/in/brusley-masemola-509625129",
   github: "https://github.com/BrusleyM",
   formEndpoint: "",
   cvPath: "/cv/cv.pdf",
