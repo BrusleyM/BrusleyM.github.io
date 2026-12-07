@@ -12,11 +12,18 @@ fail() {
   exit 1
 }
 
+require_integer() {
+  [[ "$2" =~ ^[0-9]+$ ]] || fail "$1 must be a non-negative integer"
+}
+
+require_number() {
+  [[ "$2" =~ ^[0-9]+(\.[0-9]+)?$ ]] || fail "$1 must be a number"
+}
+
 input="${1:-}"
 [[ -f "$input" ]] || usage
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
-config="$root/src/lib/heroConfig.ts"
 out_dir="${OUT_DIR:-$root/public/hero}"
 grid_yaw="${GRID_YAW:-9}"
 idle_frames="${IDLE_FRAMES:-60}"
@@ -26,80 +33,78 @@ pitch_range_deg="${PITCH_RANGE_DEG:-1}"
 max_size="${MAX_SIZE:-1200}"
 quality="${WEBP_QUALITY:-80}"
 
-for tool in ffmpeg ffprobe cwebp awk; do
+require_integer GRID_YAW "$grid_yaw"
+require_integer IDLE_FRAMES "$idle_frames"
+require_integer LOOP_FADE_FRAMES "$fade_frames"
+require_integer MAX_SIZE "$max_size"
+require_integer WEBP_QUALITY "$quality"
+require_number YAW_RANGE_DEG "$yaw_range_deg"
+require_number PITCH_RANGE_DEG "$pitch_range_deg"
+(( quality <= 100 )) || fail "WEBP_QUALITY must be at most 100"
+
+for tool in ffmpeg ffprobe cwebp node; do
   command -v "$tool" >/dev/null || fail "$tool is required"
 done
 
-limit() {
-  grep -oE "$1: [0-9_]+" "$config" | head -1 | sed 's/.*: //; s/_//g'
-}
-
-max_bytes="$(limit maxDecodedBytes)"
-bytes_per_pixel="$(limit bytesPerPixel)"
-min_size="$(limit minRenderSize)"
-max_frames="$(limit maxFrameCount)"
-[[ -n "$max_bytes" && -n "$bytes_per_pixel" && -n "$min_size" && -n "$max_frames" ]] || fail "could not read limits from $config"
-
-[[ "$grid_yaw" =~ ^[0-9]+$ ]] && (( grid_yaw % 2 == 1 )) || fail "GRID_YAW must be an odd integer so the centre frame is the poster"
-[[ "$idle_frames" =~ ^[0-9]+$ ]] && (( idle_frames >= 1 )) || fail "IDLE_FRAMES must be a positive integer"
-[[ "$fade_frames" =~ ^[0-9]+$ ]] && (( fade_frames < idle_frames )) || fail "LOOP_FADE_FRAMES must be an integer smaller than IDLE_FRAMES"
-
-total_frames=$(( grid_yaw + idle_frames ))
-(( total_frames <= max_frames )) || fail "$total_frames frames exceed maxFrameCount $max_frames"
-
 source_size="$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0:s=x "$input" | awk -Fx '{print ($1 < $2) ? $1 : $2}')"
-duration="$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$input")"
-[[ -n "$source_size" && -n "$duration" ]] || fail "could not read the video"
+video_frames="$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of csv=p=0 "$input")"
+[[ -n "$source_size" && "$video_frames" =~ ^[0-9]+$ ]] || fail "could not read the video stream"
 
-budget_size="$(awk -v b="$max_bytes" -v p="$bytes_per_pixel" -v n="$total_frames" 'BEGIN { print int(sqrt(b / (p * n))) }')"
-size="$budget_size"
-(( size > max_size )) && size="$max_size"
-(( size > source_size )) && size="$source_size"
-(( size >= min_size )) || fail "frame size $size is below minRenderSize $min_size"
-
-timestamp() {
-  awk -v d="$duration" -v i="$1" -v n="$2" 'BEGIN { if (n == 1) printf "%.4f", d / 2; else printf "%.4f", (d - 0.04) * i / (n - 1) }'
-}
+plan="$(NODE_NO_WARNINGS=1 node "$root/scripts/planHeroExtraction.ts" "$grid_yaw" "$idle_frames" "$fade_frames" "$source_size" "$max_size" "$video_frames")"
+size="$(sed -n 1p <<<"$plan")"
+poster_size="$(sed -n 2p <<<"$plan")"
+read -r -a grid_indices <<<"$(sed -n 3p <<<"$plan")"
+read -r -a idle_indices <<<"$(sed -n 4p <<<"$plan")"
+read -r -a fade_weights <<<"$(sed -n 5p <<<"$plan")"
 
 scratch="$(mktemp -d)"
 trap 'rm -rf "$scratch"' EXIT
+staged="$scratch/staged"
+mkdir -p "$staged/grid" "$staged/idle"
 
 extract() {
-  ffmpeg -v error -y -ss "$1" -i "$input" -frames:v 1 \
-    -vf "scale=${size}:${size}:force_original_aspect_ratio=increase,crop=${size}:${size}" "$2"
+  local frame_index="$1" frame_size="$2" destination="$3"
+  rm -f "$destination"
+  ffmpeg -v error -y -i "$input" \
+    -vf "select=eq(n\,${frame_index}),scale=${frame_size}:${frame_size}:force_original_aspect_ratio=increase,crop=${frame_size}:${frame_size}" \
+    -frames:v 1 "$destination"
+  [[ -s "$destination" ]] || fail "video frame $frame_index could not be extracted"
 }
 
 encode() {
   cwebp -quiet -q "$quality" "$1" -o "$2"
+  [[ -s "$2" ]] || fail "could not encode $2"
 }
 
-rm -rf "$out_dir/grid" "$out_dir/idle"
-mkdir -p "$out_dir/grid" "$out_dir/idle"
-
 for (( yaw = 0; yaw < grid_yaw; yaw += 1 )); do
-  extract "$(timestamp "$yaw" "$grid_yaw")" "$scratch/grid.png"
-  encode "$scratch/grid.png" "$out_dir/grid/g_0_${yaw}.webp"
+  extract "${grid_indices[$yaw]}" "$size" "$scratch/grid.png"
+  encode "$scratch/grid.png" "$staged/grid/g_0_${yaw}.webp"
 done
-cp "$out_dir/grid/g_0_$(( (grid_yaw - 1) / 2 )).webp" "$out_dir/poster.webp"
 
-source_frames=$(( idle_frames + fade_frames ))
-for (( index = 0; index < source_frames; index += 1 )); do
-  extract "$(timestamp "$index" "$source_frames")" "$scratch/source_${index}.png"
+extract "${grid_indices[$(( (grid_yaw - 1) / 2 ))]}" "$poster_size" "$scratch/poster.png"
+encode "$scratch/poster.png" "$staged/poster.webp"
+
+for (( index = 0; index < ${#idle_indices[@]}; index += 1 )); do
+  extract "${idle_indices[$index]}" "$size" "$scratch/source_${index}.png"
 done
 
 for (( index = 0; index < idle_frames; index += 1 )); do
   name="$(printf 'i_%03d.webp' "$index")"
   if (( index < fade_frames )); then
-    weight="$(awk -v j="$index" -v k="$fade_frames" 'BEGIN { printf "%.4f", (j + 1) / (k + 1) }')"
+    weight="${fade_weights[$index]}"
     ffmpeg -v error -y -i "$scratch/source_$(( idle_frames + index )).png" -i "$scratch/source_${index}.png" \
       -filter_complex "blend=all_expr='A*(1-${weight})+B*${weight}'" -frames:v 1 "$scratch/idle.png"
-    encode "$scratch/idle.png" "$out_dir/idle/$name"
+    encode "$scratch/idle.png" "$staged/idle/$name"
   else
-    encode "$scratch/source_${index}.png" "$out_dir/idle/$name"
+    encode "$scratch/source_${index}.png" "$staged/idle/$name"
   fi
 done
 
 printf '{"width":%d,"height":%d,"gridYaw":%d,"gridPitch":1,"idleFrames":%d,"yawRangeDeg":%s,"pitchRangeDeg":%s}\n' \
-  "$size" "$size" "$grid_yaw" "$idle_frames" "$yaw_range_deg" "$pitch_range_deg" > "$out_dir/manifest.json"
+  "$size" "$size" "$grid_yaw" "$idle_frames" "$yaw_range_deg" "$pitch_range_deg" > "$staged/manifest.json"
 
-echo "wrote $total_frames frames at ${size}px to $out_dir"
+mkdir -p "$out_dir"
+rm -rf "$out_dir/grid" "$out_dir/idle" "$out_dir/poster.webp" "$out_dir/manifest.json"
+mv "$staged/grid" "$staged/idle" "$staged/poster.webp" "$staged/manifest.json" "$out_dir/"
+
+echo "wrote $(( grid_yaw + idle_frames )) frames at ${size}px and a ${poster_size}px poster to $out_dir"

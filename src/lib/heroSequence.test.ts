@@ -164,6 +164,6 @@ test("a yaw-only grid lists one path per yaw column", () => {
 test("a yaw-only grid leaves room in the budget for larger frames than a full grid", () => {
   const yawOnly = planRender(yawOnlyConfig, 2000, 1.5, true);
   const full = planRender(testConfig, 2000, 1.5, true);
-  assert.equal(yawOnly?.includeGrid, true);
-  assert.ok((yawOnly?.size ?? 0) > (full?.size ?? 0));
+  assert.deepEqual(yawOnly, { size: 737, includeGrid: true });
+  assert.deepEqual(full, { size: 597, includeGrid: true });
 });

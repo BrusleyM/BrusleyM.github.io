@@ -49,7 +49,7 @@ export function idleFrameIndex(config: HeroSequenceConfig, idleSeconds: number, 
   return Math.floor(idleSeconds * framesPerSecond) % config.idleFrames;
 }
 
-function budgetSize(config: HeroSequenceConfig, includeGrid: boolean) {
+export function budgetSize(config: Pick<HeroSequenceConfig, "gridYaw" | "gridPitch" | "idleFrames">, includeGrid: boolean) {
   const frameCount = config.idleFrames + (includeGrid ? config.gridYaw * config.gridPitch : 0);
   return Math.floor(Math.sqrt(heroLimits.maxDecodedBytes / (heroLimits.bytesPerPixel * frameCount)));
 }

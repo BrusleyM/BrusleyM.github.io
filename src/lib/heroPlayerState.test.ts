@@ -104,9 +104,15 @@ test("a change smaller than the epsilon does not need drawing", () => {
   assert.equal(needsRedraw(before, after), false);
 });
 
-test("a yaw-only player settles on its single pitch row after a vertical pointer target", () => {
+test("a yaw-only player moves a stray pitch back onto its single pitch row", () => {
   const yawOnly = { ...testConfig, gridPitch: 1 };
-  let state = { ...initialPlayerState(yawOnly), target: pointerToGridPosition(yawOnly, 1, 1), mixTarget: 1 };
+  let state = {
+    ...initialPlayerState(yawOnly),
+    position: { yaw: 4, pitch: 2 },
+    target: pointerToGridPosition(yawOnly, 1, 1),
+    mixTarget: 1,
+    mix: 1,
+  };
   for (let step = 0; step < 600; step += 1) state = advancePlayerState(state, 1 / 60);
   assert.deepEqual(state.position, { yaw: 8, pitch: 0 });
   assert.equal(isEasing(state), false);
