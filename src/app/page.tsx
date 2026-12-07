@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import CyanCoreSequence from "@/components/CyanCoreSequence";
 import { ContactForm } from "@/components/ContactForm";
 import { Footer } from "@/components/Footer";
 import { Arrow, Chevron, Lock } from "@/components/Icons";
@@ -44,13 +44,7 @@ export default function HomePage() {
             <div className="corner top-right" />
             <div className="corner bottom-left" />
             <div className="corner bottom-right" />
-            <Image
-              src="/cyan-core.webp"
-              alt="Futuristic mechanical holographic core glowing cyan"
-              width={1024}
-              height={1024}
-              priority
-            />
+            <CyanCoreSequence hoverAreaId="home" />
             <div className="core-label">
               <span>Cyan Core</span>
               <small>Real-time systems / 001</small>
