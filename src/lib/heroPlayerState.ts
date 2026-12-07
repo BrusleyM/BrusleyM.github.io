@@ -106,7 +106,7 @@ function openFrameAt(frames: number, secondsOpen: number) {
 export function advanceBurst(state: PlayerState, elapsedSeconds: number): PlayerState {
   const burst = state.burst;
   if (!burst) return state;
-  const seconds = burst.seconds + Math.min(Math.max(elapsedSeconds, 0), heroMotion.longestStepSeconds);
+  const seconds = burst.seconds + Math.min(Math.max(elapsedSeconds, 0), 1 / heroBurst.framesPerSecond);
   const alignSeconds = Math.max(heroBurst.minimumAlignSeconds, Math.abs(burst.to - burst.from) / heroBurst.alignFramesPerSecond);
 
   if (seconds < alignSeconds) {

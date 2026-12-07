@@ -79,3 +79,15 @@ test("a blend adds the handoff frame and the matching part of the first explosio
   ]);
   assert.deepEqual([context.globalAlpha, context.globalCompositeOperation], [1, "source-over"]);
 });
+
+test("the spin frame that follows a blend is drawn once and fully opaque", () => {
+  const { renderer, draws, composites } = recordingRenderer();
+  renderer.attachBurst([bitmapNamed("burst 0")], 672, 672, 640);
+  const burst = { from: 5, to: 5, frames: 1, seconds: 0, openFrame: 0, explosionWeight: 0.25 };
+  const blending = { ...initialPlayerState(testConfig), idleFrame: 5, burst };
+  renderer.render(blending);
+  renderer.render(blending);
+  renderer.render({ ...blending, burst: null });
+  assert.deepEqual(draws.slice(2), [{ name: "idle 5", alpha: 1 }]);
+  assert.equal(composites.at(-1)?.operation, "source-over");
+});

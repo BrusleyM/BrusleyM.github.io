@@ -29,6 +29,8 @@ fade_geq() {
 footage_fade="$(fade_geq "clip(Y/28,0,1)*clip((H-1-Y)/28,0,1)")"
 canvas_fade="$(fade_geq "clip(X/10,0,1)*clip((W-1-X)/10,0,1)*clip(Y/10,0,1)*clip((H-1-Y)/10,0,1)")"
 padding=640
+spin_radius=320
+mask_opening=8
 
 for value in "$first_frame" "$last_frame" "$frames" "$idle_frame" "$size" "$quality"; do
   [[ "$value" =~ ^(0|[1-9][0-9]*)$ ]] || fail "frame, size and quality settings must be non-negative integers"
@@ -55,8 +57,10 @@ for (( index = 0; index < frames; index += 1 )); do
     if (left < 0 || top < 0) exit 1
     printf "%d:%d:%.0f:%.0f", side, side, left, top
   }')" || fail "the zoom needs a window wider than the padded footage; raise END_ZOOM or SCALE"
+  radius="$(awk -v i="$index" -v n="$frames" -v radius="$spin_radius" -v opening="$mask_opening" 'BEGIN { printf "%.1f", radius * (1 + opening * i / (n - 1)) }')"
+  spin_mask="$(fade_geq "clip(($radius-hypot(X-(W-1)/2,Y-(H-1)/2))/(0.12*$radius),0,1)")"
   ffmpeg -v error -y -an -i "$input" \
-    -vf "select=eq(n\,${source_frame}),${tone_filter},${footage_fade},pad=iw+2*${padding}:ih+2*${padding}:${padding}:${padding}:black,crop=${window},scale=${size}:${size}:flags=lanczos,${canvas_fade}" \
+    -vf "select=eq(n\,${source_frame}),${tone_filter},${footage_fade},pad=iw+2*${padding}:ih+2*${padding}:${padding}:${padding}:black,crop=${window},scale=${size}:${size}:flags=lanczos,${canvas_fade},${spin_mask}" \
     -frames:v 1 "$scratch/frame.png"
   [[ -s "$scratch/frame.png" ]] || fail "video frame $source_frame could not be extracted"
   cwebp -quiet -q "$quality" -sharp_yuv "$scratch/frame.png" -o "$staged/$(printf 'b_%03d.webp' "$index")"

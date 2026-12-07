@@ -42,13 +42,12 @@ function blendsOf(state: PlayerState) {
   return blends;
 }
 
-function played(state: PlayerState) {
+function played(state: PlayerState, stepSeconds = step) {
   const frames: string[] = [];
   let next = state;
-  for (let seconds = 0; next.burst && seconds < longestBurstSeconds; seconds += step) {
-    next = advanceBurst(next, step);
-    const frame = visibleFrame(next);
-    const label = labelOf(frame);
+  for (let seconds = 0; next.burst && seconds < longestBurstSeconds; seconds += stepSeconds) {
+    next = advanceBurst(next, stepSeconds);
+    const label = labelOf(visibleFrame(next));
     if (frames.at(-1) !== label) frames.push(label);
   }
   return { frames, end: next };
@@ -66,17 +65,11 @@ test("a burst eases the spin to the matching frame, opens, holds and closes in r
   assert.deepEqual(visibleFrame(end), { source: "idle", index: 5 });
 });
 
-test("a stalled screen still shows the assembled frame before the spin returns", () => {
-  let state = startBurst(testConfig, { ...initialPlayerState(testConfig), idleFrame: 5 }, explosion);
-  const drawn: string[] = [];
-  for (let seconds = 0; state.burst && seconds < longestBurstSeconds; seconds += heroMotion.longestStepSeconds) {
-    state = advanceBurst(state, heroMotion.longestStepSeconds);
-    const frame = visibleFrame(state);
-    drawn.push(labelOf(frame));
-  }
-  assert.equal(state.burst, null);
-  assert.equal(drawn.at(-1), "idle 5");
-  assert.ok(drawn.lastIndexOf("burst 0") > drawn.lastIndexOf("burst 1"));
+test("a stuttering screen slows the burst down without skipping a blend or a frame", () => {
+  const start = startBurst(testConfig, { ...initialPlayerState(testConfig), idleFrame: 5 }, explosion);
+  const stuttering = played(start, heroMotion.longestStepSeconds);
+  assert.deepEqual(stuttering.frames, played(start).frames);
+  assert.equal(stuttering.end.burst, null);
 });
 
 test("the fully open frame is held for the configured time", () => {
