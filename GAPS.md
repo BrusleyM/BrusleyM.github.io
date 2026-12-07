@@ -2,9 +2,10 @@
 
 - Launch checklist not met: no privacy or terms page. Confirm Settings > Pages enforces HTTPS.
 - The browser tab icon (`src/app/icon.png`) is not the site's B mark; confirm it is the one you want.
-- Contact form without a `formEndpoint` only opens a mail draft, yet then says a reply is coming.
+- Contact function is not deployed yet: follow `docs/contact-setup.md`, then run its checks, including the rate limit and the Blobs store, which only exist on Netlify.
+- Contact form abuse limits: someone rotating addresses can use up the daily cap, which blocks real visitors until the next UTC day. There is no CAPTCHA.
 - Pages cannot publish from a private repo on a free plan: make BrusleyM/BrusleyM.github.io public or confirm a paid plan, then set Settings > Pages > Source to GitHub Actions.
-- site.ts: email and formEndpoint are empty, so the email link and the contact form are hidden until filled. With only an email the form opens a mailto draft; with a form service endpoint it posts there.
+- site.ts: email and formEndpoint are empty, so the email link and the contact form are hidden until filled. The form appears only with a `formEndpoint`.
 - Hero image is the Figma Make placeholder. Replace with the Blender CYAN CORE render; add the image-sequence player after that.
 - Card covers are illustrations; real screenshots or clips are still wanted for DAK, SasimIT, African Technopreneurs (Actom 360 walkthrough), NEOXR, Ping-Pong VR and Framework.
 - Only the NEOXR cover is keyed to blend on both the card and the darker case study hero. Rebake the Ping-Pong VR and Framework covers the same way before publishing their case studies, or a mottled haze shows around them.

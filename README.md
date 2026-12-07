@@ -38,7 +38,7 @@ The static site is written to `out/`.
 | Hero frames | `public/hero/`, see `docs/hero-frames.md` |
 | Styles | `src/app/globals.css` |
 
-The contact form and the email and LinkedIn links stay hidden while their values in `site.ts` are empty.
+The contact form and the email and LinkedIn links stay hidden while their values in `site.ts` are empty. The form posts to a Netlify Function; see `docs/contact-setup.md`.
 
 ## Deploy
 
