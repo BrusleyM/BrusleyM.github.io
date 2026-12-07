@@ -1,18 +1,27 @@
 import Link from "next/link";
+import { Fragment } from "react";
 import { notFound } from "next/navigation";
 import { Footer } from "@/components/Footer";
 import { Arrow } from "@/components/Icons";
 import { Nav } from "@/components/Nav";
 import { CardMedia, Chips, SectionTitle } from "@/components/Parts";
-import { caseStudyHref, caseStudyRouteParams, findNextPublished, publishedCaseStudies } from "@/data/publishedCaseStudies";
+import { caseStudyHref, caseStudyRouteParams, findNextPublished, findPublished, publishedCaseStudies } from "@/data/publishedCaseStudies";
+import { pageMetadata, titleFor } from "@/lib/pageMetadata";
 
 export const generateStaticParams = caseStudyRouteParams;
 
 export const dynamicParams = false;
 
+export async function generateMetadata({ params }: PageProps<"/projects/[slug]">) {
+  const { slug } = await params;
+  const entry = findPublished(publishedCaseStudies, slug);
+  if (!entry) notFound();
+  return pageMetadata({ title: titleFor(entry.project.name), description: entry.study.tagline, path: caseStudyHref(entry.project.slug) });
+}
+
 export default async function CaseStudyPage({ params }: PageProps<"/projects/[slug]">) {
   const { slug } = await params;
-  const entry = publishedCaseStudies.find((item) => item.project.slug === slug);
+  const entry = findPublished(publishedCaseStudies, slug);
   if (!entry) notFound();
   const { project, study } = entry;
   const next = findNextPublished(publishedCaseStudies, slug);
@@ -20,7 +29,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/projects/[sl
   return (
     <>
       <Nav />
-      <main className="case-study">
+      <main id="content" className="case-study" tabIndex={-1}>
         <section className="case-hero wrap">
           <Link className="back-link" href="/#projects">
             ← All projects
@@ -80,14 +89,14 @@ export default async function CaseStudyPage({ params }: PageProps<"/projects/[sl
           <SectionTitle eyebrow="04 / Architecture" title={study.architectureTitle} />
           <div className="architecture-diagram">
             {study.architecture.map(([name, stack], i) => (
-              <div key={name} style={{ display: "contents" }}>
+              <Fragment key={name}>
                 {i > 0 && <i />}
                 <div>
                   <span>0{i + 1}</span>
                   <b>{name}</b>
                   <small>{stack}</small>
                 </div>
-              </div>
+              </Fragment>
             ))}
           </div>
         </section>
