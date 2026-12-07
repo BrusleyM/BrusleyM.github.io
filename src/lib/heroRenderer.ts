@@ -2,7 +2,7 @@ import { isSameFrame, visibleFrame, type PlayerState, type VisibleFrame } from "
 
 export type HeroRenderer = {
   attachGrid: (grid: ImageBitmap[][]) => void;
-  attachBurst: (frames: ImageBitmap[], width: number, height: number) => void;
+  attachBurst: (frames: ImageBitmap[], width: number, height: number) => boolean;
   render: (state: PlayerState) => void;
   dispose: () => void;
 };
@@ -36,9 +36,10 @@ export function createHeroRenderer(
     },
     attachBurst: (frames, width, height) => {
       burst = frames;
-      if (!burstCanvas) return;
+      if (!burstCanvas || !burstContext) return false;
       burstCanvas.width = width;
       burstCanvas.height = height;
+      return true;
     },
     render: (state) => {
       const next = visibleFrame(state);

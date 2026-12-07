@@ -10,6 +10,8 @@ function bitmapNamed(name: string) {
 function playingCore() {
   const frames: FrameRequestCallback[] = [];
   let beat = () => {};
+  let reportVisibility: (isIntersecting: boolean) => void = () => {};
+  const burstChanges: boolean[] = [];
   let clock = 0;
   Object.assign(globalThis, {
     window: { setInterval: (task: () => void) => ((beat = task), 1), clearInterval: () => {} },
@@ -17,12 +19,11 @@ function playingCore() {
     requestAnimationFrame: (frame: FrameRequestCallback) => frames.push(frame),
     cancelAnimationFrame: () => {},
     IntersectionObserver: class {
-      report: (entries: { isIntersecting: boolean }[]) => void;
       constructor(report: (entries: { isIntersecting: boolean }[]) => void) {
-        this.report = report;
+        reportVisibility = (isIntersecting) => report([{ isIntersecting }]);
       }
       observe() {
-        this.report([{ isIntersecting: true }]);
+        reportVisibility(true);
       }
       disconnect() {}
     },
@@ -57,6 +58,7 @@ function playingCore() {
       return grid;
     },
     burstCanvas: burstCanvas as unknown as HTMLCanvasElement,
+    onBurstChange: (bursting) => burstChanges.push(bursting),
     loadBurst: async () => {
       burstLoads += 1;
       const frames = Array.from({ length: 4 }, (_, index) => bitmapNamed(`burst ${index}`));
@@ -71,6 +73,9 @@ function playingCore() {
     gridLoads: () => gridLoads,
     burstLoads: () => burstLoads,
     burstDraws,
+    burstChanges,
+    scrollAway: () => reportVisibility(false),
+    send: (type: string, pointerType: string) => coreArea.dispatchEvent(Object.assign(new Event(type), { pointerType })),
     phase: () => attributes.get("data-burst") ?? null,
     click: async (detail: number, clientX = 100, clientY = 50) => {
       coreArea.dispatchEvent(Object.assign(new Event("click"), { detail, clientX, clientY }));
@@ -141,7 +146,8 @@ test("frames that arrive after the pointer stopped do not turn the core", async 
 
 test("a keyboard click takes the core apart, closes it again and resumes the spin", async () => {
   const core = playingCore();
-  await core.click(0);
+  await core.pointer("pointerdown", "mouse", 100, 50);
+  await core.click(0, 0, 0);
   assert.deepEqual(core.burstDraws, ["burst 0", "burst 1", "burst 2", "burst 3", "burst 2", "burst 1", "burst 0"]);
   assert.equal(core.phase(), null);
   core.spin();
@@ -155,12 +161,33 @@ test("a click that ends a drag does not take the core apart", async () => {
   assert.deepEqual(core.burstDraws, []);
 });
 
-test("a tap loads the explosion frames only once", async () => {
+test("a tap loads the explosion frames once and plays them", async () => {
   const core = playingCore();
-  assert.equal(core.burstLoads(), 0);
-  await core.pointer("pointerdown", "touch", 50, 50);
-  await core.pointer("pointerup", "touch", 50, 50);
-  await core.click(1, 50, 50);
+  core.send("pointerenter", "mouse");
+  core.send("focusin", "mouse");
+  await core.click(1);
   assert.equal(core.burstLoads(), 1);
   assert.equal(core.burstDraws.length, 7);
+});
+
+test("a touch that only scrolls past the core loads no explosion frames", async () => {
+  const core = playingCore();
+  await core.pointer("pointerenter", "touch", 50, 50);
+  await core.pointer("pointerdown", "touch", 50, 50);
+  await core.pointer("pointercancel", "touch", 53, 10);
+  assert.equal(core.burstLoads(), 0);
+});
+
+test("frames that arrive while the core is off screen do not start an explosion", async () => {
+  const core = playingCore();
+  core.scrollAway();
+  await core.click(0);
+  assert.deepEqual(core.burstDraws, []);
+  assert.equal(core.phase(), null);
+});
+
+test("the player says when an explosion starts and ends", async () => {
+  const core = playingCore();
+  await core.click(0);
+  assert.deepEqual(core.burstChanges, [true, false]);
 });

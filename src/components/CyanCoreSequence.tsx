@@ -24,6 +24,7 @@ export default function CyanCoreSequence() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const burstCanvasRef = useRef<HTMLCanvasElement>(null);
   const [playing, setPlaying] = useState(false);
+  const [bursting, setBursting] = useState(false);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -37,6 +38,7 @@ export default function CyanCoreSequence() {
       player?.stop();
       player = null;
       setPlaying(false);
+      setBursting(false);
     };
 
     const cancelScheduledLoad = afterFirstPaint(async () => {
@@ -56,6 +58,7 @@ export default function CyanCoreSequence() {
         loadGridFrames: plan.includeGrid ? () => loadGridBitmaps(config, renderSize, abort.signal) : null,
         burstCanvas: burstCanvasRef.current,
         loadBurst: () => loadBurst(config, abort.signal),
+        onBurstChange: setBursting,
       });
       setPlaying(player !== null);
     });
@@ -86,7 +89,9 @@ export default function CyanCoreSequence() {
         aria-hidden="true"
       />
       <canvas ref={burstCanvasRef} className="core-burst" aria-hidden="true" />
-      {playing && <button type="button" className="core-trigger" aria-label="Take the Cyan Core apart and reassemble it" />}
+      {playing && (
+        <button type="button" className="core-trigger" aria-label="Take the Cyan Core apart and reassemble it" aria-disabled={bursting} />
+      )}
     </>
   );
 }

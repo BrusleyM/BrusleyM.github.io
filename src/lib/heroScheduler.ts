@@ -3,6 +3,7 @@ import { heroMotion } from "./heroConfig.ts";
 export type HeroScheduler = {
   wake: () => void;
   stop: () => void;
+  isRunnable: () => boolean;
 };
 
 type SchedulerOptions = {
@@ -63,6 +64,7 @@ export function createHeroScheduler({ visibilityTarget, beat, tick }: SchedulerO
 
   return {
     wake,
+    isRunnable: runnable,
     stop: () => {
       observer.disconnect();
       document.removeEventListener("visibilitychange", synchronize);

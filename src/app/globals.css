@@ -420,13 +420,6 @@ textarea:focus-visible,
   opacity: 0;
 }
 
-@supports not selector(:has(*)) {
-  .core-canvas,
-  .core-trigger {
-    display: none;
-  }
-}
-
 .core-label {
   position: absolute;
   right: 8%;

@@ -29,10 +29,11 @@ export type HeroPlayerOptions = {
   loadGridFrames: (() => Promise<ImageBitmap[][] | null>) | null;
   burstCanvas: HTMLCanvasElement | null;
   loadBurst: (() => Promise<Burst | null>) | null;
+  onBurstChange?: (bursting: boolean) => void;
 };
 
 export function startHeroPlayer(options: HeroPlayerOptions) {
-  const { canvas, coreArea, config, renderSize, idleFrames, loadGridFrames, burstCanvas, loadBurst } = options;
+  const { canvas, coreArea, config, renderSize, idleFrames, loadGridFrames, burstCanvas, loadBurst, onBurstChange } = options;
   const renderer = createHeroRenderer(canvas, renderSize, idleFrames, burstCanvas);
   if (!renderer) {
     closeBitmaps(idleFrames);
@@ -48,10 +49,15 @@ export function startHeroPlayer(options: HeroPlayerOptions) {
   let explosion: Burst["manifest"] | null = null;
   let burstRequested = false;
   let burstWanted = false;
+  let burstFailed = false;
+  let shownPhase: ReturnType<typeof burstPhase> = null;
   renderer.render(state);
 
   const showBurstPhase = () => {
     const phase = burstPhase(state);
+    if (phase === shownPhase) return;
+    if ((phase === null) !== (shownPhase === null)) onBurstChange?.(phase !== null);
+    shownPhase = phase;
     if (phase) coreArea?.setAttribute("data-burst", phase);
     else coreArea?.removeAttribute("data-burst");
   };
@@ -87,7 +93,6 @@ export function startHeroPlayer(options: HeroPlayerOptions) {
 
   const takeApart = () => {
     if (!explosion) return;
-    burstWanted = false;
     state = startBurst(config, state, explosion);
     renderer.render(state);
     showBurstPhase();
@@ -95,10 +100,11 @@ export function startHeroPlayer(options: HeroPlayerOptions) {
   };
 
   const requestBurst = async () => {
-    if (!loadBurst || burstRequested) return;
+    if (!loadBurst || burstRequested || (burstFailed && !burstWanted)) return;
     burstRequested = true;
     const burst = await loadBurst();
     if (!burst) {
+      burstFailed = true;
       burstRequested = false;
       burstWanted = false;
       return;
@@ -107,9 +113,10 @@ export function startHeroPlayer(options: HeroPlayerOptions) {
       closeBitmaps(burst.frames);
       return;
     }
-    renderer.attachBurst(burst.frames, burst.manifest.width, burst.manifest.height);
+    if (!renderer.attachBurst(burst.frames, burst.manifest.width, burst.manifest.height)) return;
     explosion = burst.manifest;
-    if (burstWanted) takeApart();
+    if (burstWanted && scheduler.isRunnable()) takeApart();
+    burstWanted = false;
   };
 
   const clickCore = (event: Event) => {
@@ -124,8 +131,9 @@ export function startHeroPlayer(options: HeroPlayerOptions) {
     void requestBurst();
   };
 
-  const prepareBurst = () => {
-    void requestBurst();
+  const prepareBurst = (event: Event) => {
+    const { pointerType } = event as PointerEvent;
+    if (pointerType !== "touch" && pointerType !== "pen") void requestBurst();
   };
 
   const followPointer = (event: Event) => {
@@ -155,7 +163,6 @@ export function startHeroPlayer(options: HeroPlayerOptions) {
   const rememberPress = (event: Event) => {
     const pointer = event as PointerEvent;
     clickedAt = { x: pointer.clientX, y: pointer.clientY };
-    prepareBurst();
     if (pointer.pointerType !== "mouse") pressedAt = { x: pointer.clientX, y: pointer.clientY };
   };
 
