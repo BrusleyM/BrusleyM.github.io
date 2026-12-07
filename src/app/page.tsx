@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ExternalLink } from "@/components/ExternalLink";
 import CyanCoreSequence from "@/components/CyanCoreSequence";
 import { ContactForm } from "@/components/ContactForm";
 import { Footer } from "@/components/Footer";
@@ -198,13 +199,13 @@ export default function HomePage() {
               )}
               <div className="social-row">
                 {site.linkedin && (
-                  <a href={site.linkedin} target="_blank" rel="noreferrer">
+                  <ExternalLink href={site.linkedin}>
                     LinkedIn <Arrow />
-                  </a>
+                  </ExternalLink>
                 )}
-                <a href={site.github} target="_blank" rel="noreferrer">
+                <ExternalLink href={site.github}>
                   GitHub <Arrow />
-                </a>
+                </ExternalLink>
               </div>
               <a className="button secondary cv-button" href={site.cvPath} download>
                 Download CV <Arrow down />
