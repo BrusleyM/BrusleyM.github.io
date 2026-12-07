@@ -206,30 +206,8 @@ h1 span,
   align-items: center;
 }
 
-.hero::before {
-  position: absolute;
-  z-index: 0;
-  inset: 0;
-  background:
-    radial-gradient(ellipse 32% 48% at 68% 50%, color-mix(in srgb, var(--blue) 8%, transparent), transparent),
-    radial-gradient(ellipse 28% 20% at 30% 78%, color-mix(in srgb, var(--cyan) 4%, transparent), transparent);
-  content: "";
-  pointer-events: none;
-}
-
 .hero-copy {
-  position: relative;
-  z-index: 1;
   padding: 60px clamp(28px, 5vw, 72px) 56px clamp(28px, 4vw, 56px);
-}
-
-.hero-copy::before {
-  position: absolute;
-  z-index: -1;
-  inset: -80px -180px -80px -40px;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--card) 75%, transparent), color-mix(in srgb, var(--card) 45%, transparent) 55%, transparent);
-  content: "";
-  pointer-events: none;
 }
 
 .eyebrow,
@@ -371,45 +349,20 @@ textarea:focus-visible,
 
 .core-stage {
   position: relative;
-  margin-left: -23%;
-  margin-right: -3%;
+  width: min(100%, 560px);
   aspect-ratio: 1;
+  justify-self: center;
   pointer-events: none;
-}
-
-.core-stage::before {
-  position: absolute;
-  z-index: 2;
-  inset: -14% 0;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--cyan) 9%, transparent), color-mix(in srgb, var(--blue) 5%, transparent) 50%, transparent);
-  content: "";
-}
-
-.core-stage::after {
-  position: absolute;
-  z-index: 2;
-  inset: 4%;
-  background-image:
-    radial-gradient(circle, color-mix(in srgb, var(--cyan) 70%, transparent) 0 1px, transparent 1.5px),
-    radial-gradient(circle, color-mix(in srgb, var(--text) 45%, transparent) 0 1px, transparent 1.5px),
-    radial-gradient(circle, color-mix(in srgb, var(--blue) 60%, transparent) 0 1px, transparent 1.5px);
-  background-position: 0 0, 37px 61px, 83px 23px;
-  background-size: 113px 127px, 151px 139px, 197px 173px;
-  content: "";
-  mask-image: radial-gradient(closest-side, transparent 34%, #000 62%, transparent 100%);
-  opacity: .25;
 }
 
 .core-stage img,
 .core-canvas {
   position: absolute;
   inset: 0;
-  z-index: 2;
   width: 100%;
   height: 100%;
-  filter: brightness(.7) contrast(1.2) saturate(.7);
-  mask-image: radial-gradient(closest-side, #000 46%, rgb(0 0 0 / 70%) 70%, transparent 96%);
-  mix-blend-mode: screen;
+  mask-image: radial-gradient(closest-side, #000 88%, transparent);
+  mix-blend-mode: lighten;
   object-fit: cover;
   transition: opacity .6s ease;
 }
@@ -434,10 +387,9 @@ textarea:focus-visible,
 
 .core-label {
   position: absolute;
-  z-index: 3;
-  right: 10%;
-  bottom: 7%;
-  left: 24%;
+  right: 8%;
+  bottom: 2%;
+  left: 8%;
   display: flex;
   align-items: end;
   justify-content: space-between;
@@ -995,15 +947,13 @@ footer {
   .menu-toggle.open span:last-child { transform: translateY(-3.5px) rotate(-45deg); }
   .hero { min-height: auto; padding-top: 110px; padding-bottom: 72px; grid-template-columns: minmax(0, 1fr); }
   .hero-copy { padding: 36px 4px 32px; }
-  .hero-copy::before { inset: -40px -20px; }
   .hero-copy h1 { margin-top: 20px; font-size: clamp(52px, 14vw, 68px); }
   .hero-sub { font-size: 19px; }
   .hero-actions { flex-direction: column; }
   .hero-actions .button { width: 100%; }
   .hero-meta { margin-top: 54px; }
   .hero-meta span:first-child { display: none; }
-  .core-stage { width: min(108%, 100% + 40px, 620px); margin: -12% 0 0; justify-self: center; }
-  .core-label { right: 10%; bottom: 2%; left: 10%; }
+  .core-stage { margin-top: -6%; }
   .section { padding-top: 96px; padding-bottom: 96px; }
   .section-title { margin-bottom: 48px; grid-template-columns: 1fr; gap: 22px; }
   .section-title h2, .contact-copy h2, .case-section h2, .case-split h2, .role-grid h2 { font-size: 40px; }

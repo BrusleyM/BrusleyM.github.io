@@ -5,7 +5,8 @@ The CYAN CORE sequence in `public/hero/` comes from the Veo clip `Object_rotatin
 ## Command
 
 ```bash
-CROP_SIZE=640 CROP_X=320 CROP_Y=27 SEGMENT_START=19 SEGMENT_END=101 LOOP_FADE_FRAMES=0 \
+TONE_FILTER='format=rgb24,colorlevels=rimin=0.035:gimin=0.035:bimin=0.035:romax=0.82:gomax=0.82:bomax=0.82' WEBP_QUALITY=92 \
+  CROP_SIZE=640 CROP_X=320 CROP_Y=27 SEGMENT_START=19 SEGMENT_END=101 LOOP_FADE_FRAMES=0 \
   GRID_YAW=33 IDLE_FRAMES=48 \
   scripts/extract-hero-frames.sh /path/to/Object_rotating_on_black_background_74635eec.mp4
 ```
@@ -21,7 +22,13 @@ Needs `ffmpeg`, `ffprobe`, `cwebp` and Node 22.18 or newer. Output is staged and
 - Grid: 33 yaw columns over the same 83 frames, about 2.6 video frames apart. Neighbouring columns differ by 5.5 on average. The first and last columns show nearly the same pose, so the pointer sweeps exactly one symmetry period.
 - Size: 33 grid plus 48 idle frames fit `maxDecodedBytes` up to 680 px; the 640 px crop sets 640 px frames and a 640 px poster.
 
+## Sharpness and tone
+
+- The tone is baked in, so the page applies no live filter: the black point drops the clip's blue haze below the page colour and the white point dims the core. Frames are composited with `mix-blend-mode: lighten`; the CSS mask is opaque to 88 percent of the radius (the whole object) and only fades the floor reflection and the frame edge.
+- The object is about 468x530 px in the source, so 640 px frames are already native. At 560 CSS px on a 2x screen they are upscaled 1.75 times; sharper than that needs a higher resolution clip.
+- Quality 92 with sharp YUV makes `public/hero/` about 3.4 MB (about 2.0 MB at quality 80). Decoded memory is unchanged: 81 frames at 640 px are 133 MB of the 150 MB budget.
+
 ## Known limits
 
 - The grid has no pitch axis (`gridPitch: 1`); vertical pointer movement is ignored.
-- Regenerating adds about 2 MB of binaries to history each time.
+- Regenerating adds about 3.4 MB of binaries to history each time.

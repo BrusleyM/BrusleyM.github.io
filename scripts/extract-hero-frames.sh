@@ -3,7 +3,7 @@ set -euo pipefail
 
 usage() {
   echo "usage: scripts/extract-hero-frames.sh ORBIT.mp4" >&2
-  echo "env: OUT_DIR SEGMENT_START SEGMENT_END LOOP_MODE(crossfade|pingpong, default crossfade) CROP_SIZE CROP_X CROP_Y GRID_YAW IDLE_FRAMES LOOP_FADE_FRAMES YAW_RANGE_DEG PITCH_RANGE_DEG MAX_SIZE WEBP_QUALITY" >&2
+  echo "env: OUT_DIR SEGMENT_START SEGMENT_END LOOP_MODE(crossfade|pingpong, default crossfade) CROP_SIZE CROP_X CROP_Y GRID_YAW IDLE_FRAMES LOOP_FADE_FRAMES YAW_RANGE_DEG PITCH_RANGE_DEG MAX_SIZE WEBP_QUALITY TONE_FILTER(ffmpeg filter baked into every frame)" >&2
   exit 2
 }
 
@@ -38,6 +38,7 @@ yaw_range_deg="${YAW_RANGE_DEG:-15}"
 pitch_range_deg="${PITCH_RANGE_DEG:-1}"
 max_size="${MAX_SIZE:-1200}"
 quality="${WEBP_QUALITY:-80}"
+tone_filter="${TONE_FILTER:-}"
 
 require_integer GRID_YAW "$grid_yaw"
 require_integer IDLE_FRAMES "$idle_frames"
@@ -88,13 +89,13 @@ extract() {
   local frame_index="$1" frame_size="$2" destination="$3"
   rm -f "$destination"
   ffmpeg -v error -y -an -noautorotate -i "$input" \
-    -vf "select=eq(n\,${frame_index}),crop=${source_size}:${source_size}:${crop_x}:${crop_y},scale=${frame_size}:${frame_size}" \
+    -vf "select=eq(n\,${frame_index}),crop=${source_size}:${source_size}:${crop_x}:${crop_y},scale=${frame_size}:${frame_size}${tone_filter:+,$tone_filter}" \
     -frames:v 1 "$destination"
   [[ -s "$destination" ]] || fail "video frame $frame_index could not be extracted"
 }
 
 encode() {
-  cwebp -quiet -q "$quality" "$1" -o "$2"
+  cwebp -quiet -q "$quality" -sharp_yuv "$1" -o "$2"
   [[ -s "$2" ]] || fail "could not encode $2"
 }
 
