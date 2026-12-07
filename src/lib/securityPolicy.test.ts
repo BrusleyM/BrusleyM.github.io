@@ -48,6 +48,7 @@ test("external sources are allowed only for what they were listed for", () => {
   assert.equal(directive(policy, "connect-src"), "connect-src 'self' https://data.example");
   assert.equal(directive(policy, "img-src"), "img-src 'self' https://pixels.example");
   assert.equal(directive(policy, "default-src"), "default-src 'none'");
+  assert.equal(directive(policy, "media-src"), "media-src 'self'");
 });
 
 test("the policy and referrer policy are placed before any script", () => {
