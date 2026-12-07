@@ -8,7 +8,7 @@ export const site = {
   url: "https://brusleym.github.io",
   shareImage: { url: "/share-image.jpg", width: 1200, height: 630, alt: `${name}, ${role}` },
   description:
-    "Phashe Brusley Masemola is an XR developer and software engineer in Johannesburg, South Africa, building immersive training, simulation, web and intelligent systems with Unity, .NET, React and Python.",
+    "Phashe Brusley Masemola, XR developer and software engineer in Johannesburg, South Africa: immersive training, simulation, web and intelligent systems.",
   email: "",
   linkedin: "https://www.linkedin.com/in/brusley-masemola-509625129",
   github: "https://github.com/BrusleyM",

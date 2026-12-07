@@ -4,7 +4,7 @@ import { site } from "@/data/site";
 import { analyticsEndpoint, trackedClick } from "@/lib/analytics";
 
 export const Logo = () => (
-  <Link href="/#home" className="logo" aria-label="Brusley home">
+  <Link href="/#home" className="logo" aria-label={`${site.name} home`}>
     B<span>+</span>
   </Link>
 );

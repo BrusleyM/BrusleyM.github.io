@@ -25,5 +25,7 @@ test("the summary for AI tools names the clients and links the CV without spaces
 test("the confidential project is left out of everything written for machines", () => {
   const written = llmsText() + jsonForScript(personSchema());
 
-  for (const work of confidentialWork) assert.ok(!written.includes(work.text));
+  for (const work of confidentialWork) {
+    for (const detail of [work.title, work.text, work.code]) assert.ok(!written.includes(detail));
+  }
 });
