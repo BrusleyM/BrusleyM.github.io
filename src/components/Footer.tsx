@@ -27,8 +27,14 @@ export function Footer() {
           <div>
             <span>Connect</span>
             {site.email && <a href={`mailto:${site.email}`}>Email</a>}
-            {site.linkedin && <a href={site.linkedin}>LinkedIn</a>}
-            <a href={site.github}>GitHub</a>
+            {site.linkedin && (
+              <a href={site.linkedin} target="_blank" rel="noreferrer">
+                LinkedIn
+              </a>
+            )}
+            <a href={site.github} target="_blank" rel="noreferrer">
+              GitHub
+            </a>
           </div>
         </div>
       </div>
