@@ -7,7 +7,7 @@ test("a page declares the same path as its canonical and share address", () => {
 
   assert.equal(metadata.alternates?.canonical, "/projects/demo/");
   assert.equal(metadata.openGraph?.url, "/projects/demo/");
-  assert.equal(metadata.title, "Demo | Brusley");
+  assert.equal(metadata.title, "Demo | Brusley Masemola");
 });
 
 test("addresses for crawlers are absolute and keep the trailing slash", () => {
