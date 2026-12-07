@@ -3,6 +3,7 @@
 import { FocusEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
 import { Logo } from "./Footer";
 import { useActiveSection } from "./useActiveSection";
+import { useSlidingLine } from "./useSlidingLine";
 
 const items = ["Home", "About", "Expertise", "Work", "Projects", "Contact"];
 const sections = items.map((item) => item.toLowerCase());
@@ -12,6 +13,7 @@ export function Nav() {
   const toggle = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   const active = useActiveSection(sections);
+  const line = useSlidingLine(menu, active);
 
   useEffect(() => {
     if (open) menu.current?.querySelector("a")?.focus();
@@ -47,6 +49,7 @@ export function Nav() {
               {item}
             </a>
           ))}
+          <span ref={line} className="nav-line" aria-hidden="true" />
         </div>
         <button
           ref={toggle}
