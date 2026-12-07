@@ -822,7 +822,9 @@ main:focus-visible {
 .contact-form .has-error input, .contact-form .has-error textarea { border-color: #ff667a; }
 .contact-form label small { position: absolute; right: 0; bottom: -17px; color: #ff8292; font-family: var(--font-mono), monospace; font-size: 8px; text-transform: uppercase; }
 .contact-form .submit { width: 100%; margin-top: 8px; }
-.form-note { color: var(--faint); font-family: var(--font-mono), monospace; font-size: 8px; letter-spacing: .05em; text-align: center; text-transform: uppercase; }
+.form-honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.form-privacy { margin: 0 0 14px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.form-note { color: var(--faint); font-family: var(--font-mono), monospace; font-size: 11px; line-height: 1.6; text-align: center; }
 
 footer {
   padding-top: 72px;
