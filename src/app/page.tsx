@@ -13,12 +13,14 @@ import { clientWork, confidentialWork, expertise, philosophy, projects } from "@
 import { caseStudyHref, publishedSlugs } from "@/data/publishedCaseStudies";
 import { site } from "@/data/site";
 import { homeTitle, pageMetadata } from "@/lib/pageMetadata";
+import { jsonForScript, personSchema } from "@/lib/profile";
 
 export const metadata = pageMetadata({ title: homeTitle, description: site.description, path: "/" });
 
 export default function HomePage() {
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonForScript(personSchema()) }} />
       <Nav />
       <main id="content" tabIndex={-1}>
         <section className="hero wrap" id="home">
@@ -63,7 +65,8 @@ export default function HomePage() {
             </div>
             <div className="about-copy">
               <p className="large">
-                I’m a software engineer working across immersive technology, web, backends and DevOps.
+                I’m {site.person.fullName}, a software engineer in {site.person.city} working across immersive technology, web,
+                backends and DevOps.
               </p>
               <p className="about-detail">
                 I love playing games, so I gamify learning to make training something a workforce enjoys, and I build systems
@@ -116,7 +119,9 @@ export default function HomePage() {
               <article className="work-card" key={work.client}>
                 <CardMedia media={work.media} />
                 <div className="work-content">
-                  <p className="work-code">{work.code}</p>
+                  <p className="work-code">
+                    {work.client} · {work.code}
+                  </p>
                   <h3>{work.title}</h3>
                   <p>{work.text}</p>
                   <Chips tags={work.tags} />
