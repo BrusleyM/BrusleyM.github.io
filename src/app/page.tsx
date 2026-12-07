@@ -9,6 +9,9 @@ import { Chips, SectionTitle, TechnicalVisual } from "@/components/Parts";
 import { clientWork, confidentialWork, expertise, philosophy, projects } from "@/data/content";
 import { caseStudyHref, publishedSlugs } from "@/data/publishedCaseStudies";
 import { site } from "@/data/site";
+import { homeTitle, pageMetadata } from "@/lib/pageMetadata";
+
+export const metadata = pageMetadata({ title: homeTitle, description: site.description, path: "/" });
 
 export default function HomePage() {
   return (

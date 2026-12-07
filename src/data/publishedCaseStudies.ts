@@ -19,6 +19,9 @@ export function selectPublished(
   });
 }
 
+export const findPublished = (published: readonly PublishedCaseStudy[], slug: string) =>
+  published.find((entry) => entry.project.slug === slug);
+
 export function findNextPublished(
   published: readonly PublishedCaseStudy[],
   slug: string,
