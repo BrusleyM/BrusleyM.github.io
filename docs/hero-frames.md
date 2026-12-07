@@ -43,6 +43,8 @@ Needs `ffmpeg`, `ffprobe`, `cwebp` and Node 22.18 or newer. Output is staged and
 - Registration: each frame is cut from the footage around `CENTRE_X`/`CENTRE_Y` at `SCALE`, so frame 0 draws the assembled core within 1 px of the spin frames. `.core-burst` in `globals.css` is 105% of the stage, matching 672 against the 640 spin frames; a test ties the two together.
 - Size: 672x672, 1.34 MB to download, 87 MB decoded (budget `maxExplosionBytes`, 90 MB). Frames load on the first mouse hover or keyboard focus, and on touch only on a tap.
 - Zoom: baked into the frames with a smoothstep, from 1.0 at frame 0 to `END_ZOOM` (0.58) at full spread, so the widest parts fit down to a 320 px screen and the core is full size at both handoffs. The stylesheet never scales the core.
-- Handoff: size, centre and brightness match, but the shapes do not: this clip's object has no front joint and its middle ring sits differently. The best spin frame, idle frame 2, differs by 31 against 12 for one spin step, so the switch is still a visible cut.
-- Playback always draws frame 0 before returning to the spin, even after a stalled screen.
+- Handoff: size, centre and brightness match, but the shapes do not: this clip's object has no front joint and its middle ring sits differently. The best spin frame, idle frame 2, differs by 31 against 12 for one spin step, so the blend shows the front joint dissolving.
+- Blend: at both handoffs the spin holds on its frame and cross-fades with explosion frame 0 for `heroBurst.blendSeconds` (0.2 s), added together on the spin canvas so brightness does not dip. A brief cyan flash was compared and rejected as a pale haze. Nothing else is ever blended.
+- Each playback step is at most one frame long, so a stuttering screen slows the burst instead of skipping a frame or a blend.
+- Mask: the first frames carry the spin canvas's circular mask, opening up as the parts separate, so the glow under the core does not appear at the switch.
 - The footage itself cuts the top cap against its upper edge between video frames 50 and 105; a baked 28 px fade softens it.

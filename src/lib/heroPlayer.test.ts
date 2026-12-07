@@ -30,7 +30,12 @@ function playingCore() {
   });
   const draws: string[] = [];
   const canvas = {
-    getContext: () => ({ drawImage: (bitmap: { name: string }) => draws.push(bitmap.name) }),
+    getContext: () => ({
+      globalAlpha: 1,
+      globalCompositeOperation: "source-over",
+      clearRect: () => {},
+      drawImage: (bitmap: { name: string }) => draws.push(bitmap.name),
+    }),
     getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 100 }),
   };
   const coreArea = new EventTarget() as unknown as Element;

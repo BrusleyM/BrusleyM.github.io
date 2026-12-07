@@ -15,4 +15,4 @@
 - Hero sequence: the render size is chosen once at load, so a later device pixel ratio or breakpoint change keeps the old size (accepted limitation). Idle frames are sized for idle plus grid on every device even if nobody ever drags or hovers; raise `maxDecodedBytes` in `heroConfig.ts` if frames look soft.
 - Hero sequence: capability checks (reduced motion, data saver, low memory) run at load; only a switch to reduced motion stops playback at runtime, other changes need a reload (accepted limitation).
 - Hero frames: the Veo clip gives a one-direction yaw sweep of unknown angle; if exact degrees matter, render the real model instead. See `docs/hero-frames.md`.
-- Hero explosion: the explosion clip has no front joint, so the hard cut from the spin to it is visible; its top cap is also clipped by the footage. A new render of the same model from the spin pose, with headroom, would fix both.
+- Hero explosion: the explosion clip has no front joint, so the handoff from the spin to it is only softened by a short blend; its top cap is also clipped by the footage. A new render of the same model from the spin pose, with headroom, would fix both.
