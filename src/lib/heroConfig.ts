@@ -11,6 +11,7 @@ export type HeroSequenceConfig = {
 export const heroPaths = {
   manifest: "/hero/manifest.json",
   poster: "/hero/poster.webp",
+  explosion: "/hero/explosion.json",
 } as const;
 
 export const posterSize = 1200;
@@ -24,9 +25,20 @@ export const heroMotion = {
   longestStepSeconds: 0.25,
 } as const;
 
+export const heroBurst = {
+  framesPerSecond: 20,
+  holdSeconds: 1.2,
+  alignFramesPerSecond: 30,
+  minimumAlignSeconds: 0.5,
+  tapSlopPixels: 8,
+} as const;
+
+export type ExplosionManifest = { width: number; height: number; frames: number; idleFrame: number };
+
 export const heroLimits = {
   maxFrameCount: 400,
   maxDecodedBytes: 150_000_000,
+  maxExplosionBytes: 90_000_000,
   bytesPerPixel: 4,
   minRenderSize: 320,
   maxPixelRatio: 3,

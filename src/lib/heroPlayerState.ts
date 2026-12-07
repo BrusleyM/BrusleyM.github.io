@@ -1,4 +1,4 @@
-import { heroMotion, type HeroSequenceConfig } from "./heroConfig.ts";
+import { heroBurst, heroMotion, type ExplosionManifest, type HeroSequenceConfig } from "./heroConfig.ts";
 import { centreGridPosition, idleFrameForYaw, yawForIdleFrame, type GridPosition } from "./heroSequence.ts";
 
 export type PlayerState = {
@@ -7,16 +7,20 @@ export type PlayerState = {
   idleFrame: number;
   idleDirection: 1 | -1;
   restedBeats: number;
+  burst: Burst | null;
 };
 
-export type VisibleFrame = { source: "idle"; index: number } | { source: "grid"; yaw: number; pitch: number };
+export type Burst = { from: number; to: number; frames: number; seconds: number; openFrame: number | null };
+
+export type VisibleFrame = { source: "idle"; index: number } | { source: "burst"; index: number } | { source: "grid"; yaw: number; pitch: number };
 
 export function initialPlayerState(config: HeroSequenceConfig): PlayerState {
   const centre = centreGridPosition(config);
-  return { position: centre, target: null, idleFrame: idleFrameForYaw(config, centre.yaw), idleDirection: 1, restedBeats: 0 };
+  return { position: centre, target: null, idleFrame: idleFrameForYaw(config, centre.yaw), idleDirection: 1, restedBeats: 0, burst: null };
 }
 
 export function steerPlayer(config: HeroSequenceConfig, state: PlayerState, target: GridPosition): PlayerState {
+  if (state.burst) return state;
   const position = state.target
     ? state.position
     : { yaw: yawForIdleFrame(config, state.idleFrame), pitch: centreGridPosition(config).pitch };
@@ -33,6 +37,7 @@ export function releasePlayer(config: HeroSequenceConfig, state: PlayerState): P
 }
 
 export function beatPlayer(config: HeroSequenceConfig, state: PlayerState): PlayerState {
+  if (state.burst) return state;
   if (!state.target) return spinOneFrame(config, state);
   const restedBeats = state.restedBeats + 1;
   if (restedBeats < heroMotion.pointerRestSeconds * heroMotion.idleFramesPerSecond) return { ...state, restedBeats };
@@ -68,13 +73,64 @@ export function isEasing(state: PlayerState) {
   return state.target !== null && (state.position.yaw !== state.target.yaw || state.position.pitch !== state.target.pitch);
 }
 
+export function isTap(deltaX: number, deltaY: number) {
+  return Math.hypot(deltaX, deltaY) <= heroBurst.tapSlopPixels;
+}
+
+export function startBurst(
+  config: HeroSequenceConfig,
+  state: PlayerState,
+  explosion: Pick<ExplosionManifest, "frames" | "idleFrame">,
+): PlayerState {
+  if (state.burst) return state;
+  const released = releasePlayer(config, state);
+  const burst = { from: released.idleFrame, to: explosion.idleFrame, frames: explosion.frames, seconds: 0, openFrame: null };
+  return { ...released, burst };
+}
+
+function openFrameAt(frames: number, secondsOpen: number) {
+  const travelSeconds = frames / heroBurst.framesPerSecond;
+  if (secondsOpen >= travelSeconds * 2 + heroBurst.holdSeconds) return null;
+  const closingSeconds = secondsOpen - travelSeconds - heroBurst.holdSeconds;
+  const index =
+    closingSeconds < 0
+      ? Math.floor(secondsOpen * heroBurst.framesPerSecond)
+      : frames - 1 - Math.floor(closingSeconds * heroBurst.framesPerSecond);
+  return Math.min(frames - 1, Math.max(0, index));
+}
+
+export function advanceBurst(state: PlayerState, elapsedSeconds: number): PlayerState {
+  const burst = state.burst;
+  if (!burst) return state;
+  const seconds = burst.seconds + Math.min(Math.max(elapsedSeconds, 0), heroMotion.longestStepSeconds);
+  const alignSeconds = Math.max(heroBurst.minimumAlignSeconds, Math.abs(burst.to - burst.from) / heroBurst.alignFramesPerSecond);
+
+  if (seconds < alignSeconds) {
+    const progress = seconds / alignSeconds;
+    const eased = progress * progress * (3 - 2 * progress);
+    return { ...state, idleFrame: Math.round(burst.from + (burst.to - burst.from) * eased), burst: { ...burst, seconds } };
+  }
+
+  const openFrame = openFrameAt(burst.frames, seconds - alignSeconds);
+  if (openFrame === null) return { ...state, idleFrame: burst.to, burst: null };
+  return { ...state, idleFrame: burst.to, burst: { ...burst, seconds, openFrame } };
+}
+
+export function burstPhase(state: PlayerState) {
+  if (!state.burst) return null;
+  return state.burst.openFrame === null ? "align" : "open";
+}
+
 export function visibleFrame(state: PlayerState): VisibleFrame {
+  if (state.burst && state.burst.openFrame !== null) return { source: "burst", index: state.burst.openFrame };
   if (!state.target) return { source: "idle", index: state.idleFrame };
   return { source: "grid", yaw: Math.round(state.position.yaw), pitch: Math.round(state.position.pitch) };
 }
 
 export function isSameFrame(previous: VisibleFrame | null, next: VisibleFrame) {
-  if (previous?.source === "idle" && next.source === "idle") return previous.index === next.index;
-  if (previous?.source === "grid" && next.source === "grid") return previous.yaw === next.yaw && previous.pitch === next.pitch;
-  return false;
+  if (!previous || previous.source !== next.source) return false;
+  if (previous.source === "grid" || next.source === "grid") {
+    return previous.source === "grid" && next.source === "grid" && previous.yaw === next.yaw && previous.pitch === next.pitch;
+  }
+  return previous.index === next.index;
 }

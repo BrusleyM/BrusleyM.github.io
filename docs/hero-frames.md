@@ -34,3 +34,14 @@ Needs `ffmpeg`, `ffprobe`, `cwebp` and Node 22.18 or newer. Output is staged and
 
 - The grid has no pitch axis (`gridPitch: 1`); vertical pointer movement is ignored. Idle frames sit on the centre pitch row, so a future grid with pitch rows would need an eased return before idling.
 - Regenerating adds about 3.4 MB of binaries to history each time.
+
+## Explosion
+
+`scripts/extract-hero-explosion.sh /path/to/Object_explodes_into_component_p*501fdf9e.mp4` writes `public/hero/burst/` and `public/hero/explosion.json`. Reassembly is the same frames played backwards.
+
+- Frames: 48 samples of video frames 12-128. The first 12 barely move; the side parts are widest at frames 124-128 and drift back inward afterwards.
+- Alignment: the clip has the same scale as the spin clip, offset by 3 px, so the spin square sits at x 240, y 24 of the 1120x672 explosion crop. `.core-burst` in `globals.css` places the canvas from those numbers; change both together.
+- Size: 860x516, 1.27 MB to download, 85 MB decoded (budget `maxExplosionBytes`, 90 MB). Frames load on the first hover, focus or press.
+- Layout: the core zooms to `--burst-scale` (0.6) while it comes apart so the widest parts fit down to a 320 px screen.
+- Handoff: no spin frame matches the explosion's first frame well. The best, idle frame 4, differs by 13.7 against 4.2 for one spin step, because this clip's object has no front joint. The switch is a hard cut.
+- The footage itself cuts the top cap against its upper edge between video frames 50 and 105; a baked 28 px fade softens it.

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { parseHeroManifest } from "./heroManifest.ts";
+import { parseExplosionManifest, parseHeroManifest } from "./heroManifest.ts";
 import { testConfig } from "./testConfig.ts";
 
 test("a manifest that follows the file contract is accepted unchanged", () => {
@@ -39,4 +39,18 @@ test("a manifest that would load an unreasonable number of frames is rejected", 
 
 test("a yaw-only manifest with a single pitch row is accepted", () => {
   assert.deepEqual(parseHeroManifest({ ...testConfig, gridPitch: 1 }), { ...testConfig, gridPitch: 1 });
+});
+
+const explosion = { width: 860, height: 516, frames: 48, idleFrame: 4 };
+
+test("an explosion manifest within the decoded byte budget is accepted unchanged", () => {
+  assert.deepEqual(parseExplosionManifest(explosion, testConfig), explosion);
+});
+
+test("an explosion manifest that is malformed, over budget or off the idle loop is rejected", () => {
+  assert.equal(parseExplosionManifest(null, testConfig), null);
+  assert.equal(parseExplosionManifest({ ...explosion, frames: 0 }, testConfig), null);
+  assert.equal(parseExplosionManifest({ ...explosion, frames: 200 }, testConfig), null);
+  assert.equal(parseExplosionManifest({ ...explosion, idleFrame: testConfig.idleFrames }, testConfig), null);
+  assert.equal(parseExplosionManifest({ ...explosion, idleFrame: -1 }, testConfig), null);
 });

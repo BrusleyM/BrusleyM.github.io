@@ -313,6 +313,7 @@ h1 span,
 a:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
+.core-trigger:focus-visible,
 .menu-toggle:focus-visible {
   outline: 2px solid var(--cyan);
   outline-offset: 4px;
@@ -354,6 +355,7 @@ textarea:focus-visible,
   justify-self: center;
   border-radius: 50%;
   touch-action: pan-y;
+  --burst-scale: .6;
 }
 
 .core-stage img,
@@ -366,6 +368,44 @@ textarea:focus-visible,
   mask-image: radial-gradient(closest-side, #000 88%, transparent);
   mix-blend-mode: lighten;
   object-fit: cover;
+  transition: transform .45s ease;
+}
+
+.core-stage[data-burst] img,
+.core-stage[data-burst] .core-canvas {
+  transform: scale(var(--burst-scale));
+}
+
+.core-burst {
+  position: absolute;
+  top: -3.75%;
+  left: -37.5%;
+  display: none;
+  width: 175%;
+  max-width: none;
+  height: 105%;
+  mix-blend-mode: lighten;
+  pointer-events: none;
+  transform: scale(var(--burst-scale));
+  transform-origin: 50% 51.19%;
+}
+
+.core-stage[data-burst="open"] .core-burst {
+  display: block;
+}
+
+.core-stage[data-burst="open"] .core-canvas {
+  visibility: hidden;
+}
+
+.core-trigger {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: pointer;
 }
 
 .core-canvas {
@@ -381,7 +421,8 @@ textarea:focus-visible,
 }
 
 @supports not selector(:has(*)) {
-  .core-canvas {
+  .core-canvas,
+  .core-trigger {
     display: none;
   }
 }
