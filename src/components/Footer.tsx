@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ExternalLink } from "./ExternalLink";
 import { site } from "@/data/site";
 
 export const Logo = () => (
@@ -27,8 +28,14 @@ export function Footer() {
           <div>
             <span>Connect</span>
             {site.email && <a href={`mailto:${site.email}`}>Email</a>}
-            {site.linkedin && <a href={site.linkedin}>LinkedIn</a>}
-            <a href={site.github}>GitHub</a>
+            {site.linkedin && (
+              <ExternalLink href={site.linkedin}>
+                LinkedIn
+              </ExternalLink>
+            )}
+            <ExternalLink href={site.github}>
+              GitHub
+            </ExternalLink>
           </div>
         </div>
       </div>

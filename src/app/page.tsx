@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ExternalLink } from "@/components/ExternalLink";
 import CyanCoreSequence from "@/components/CyanCoreSequence";
 import { ContactForm } from "@/components/ContactForm";
 import { Footer } from "@/components/Footer";
@@ -9,12 +10,15 @@ import { CardMedia, Chips, SectionTitle } from "@/components/Parts";
 import { clientWork, confidentialWork, expertise, philosophy, projects } from "@/data/content";
 import { caseStudyHref, publishedSlugs } from "@/data/publishedCaseStudies";
 import { site } from "@/data/site";
+import { homeTitle, pageMetadata } from "@/lib/pageMetadata";
+
+export const metadata = pageMetadata({ title: homeTitle, description: site.description, path: "/" });
 
 export default function HomePage() {
   return (
     <>
       <Nav />
-      <main>
+      <main id="content" tabIndex={-1}>
         <section className="hero wrap" id="home">
           <div className="hero-copy">
             <p className="eyebrow">XR Developer / Software Engineer</p>
@@ -198,13 +202,13 @@ export default function HomePage() {
               )}
               <div className="social-row">
                 {site.linkedin && (
-                  <a href={site.linkedin} target="_blank" rel="noreferrer">
+                  <ExternalLink href={site.linkedin}>
                     LinkedIn <Arrow />
-                  </a>
+                  </ExternalLink>
                 )}
-                <a href={site.github} target="_blank" rel="noreferrer">
+                <ExternalLink href={site.github}>
                   GitHub <Arrow />
-                </a>
+                </ExternalLink>
               </div>
               <a className="button secondary cv-button" href={site.cvPath} download>
                 Download CV <Arrow down />
