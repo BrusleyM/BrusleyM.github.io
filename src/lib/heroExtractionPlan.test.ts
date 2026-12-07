@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { planExtraction, sampledFrameIndex, type ExtractionRequest } from "./heroExtractionPlan.ts";
+import { parseLoopMode, planExtraction, sampledFrameIndex, type ExtractionRequest } from "./heroExtractionPlan.ts";
 
 const request: ExtractionRequest = {
   gridYaw: 9,
@@ -9,6 +9,9 @@ const request: ExtractionRequest = {
   sourceSize: 1080,
   maxSize: 1200,
   videoFrameCount: 241,
+  segmentStart: 0,
+  segmentEnd: 240,
+  loopMode: "crossfade",
 };
 
 function planned(overrides: Partial<ExtractionRequest> = {}) {
@@ -34,7 +37,7 @@ test("the centre grid frame is the middle of the video so it can be the poster",
 });
 
 test("grid sampling never asks for a frame past the end of a short video", () => {
-  const plan = planned({ videoFrameCount: 72 });
+  const plan = planned({ videoFrameCount: 72, segmentEnd: 71 });
   assert.ok(plan.gridFrameIndices.every((index) => index >= 0 && index <= 71));
   assert.equal(plan.idleSourceIndices[plan.idleSourceIndices.length - 1], 71);
 });
@@ -93,4 +96,65 @@ test("non-numeric inputs are refused", () => {
 test("a single yaw column with one idle frame is planned", () => {
   const plan = planned({ gridYaw: 1, idleFrames: 1, fadeFrames: 0 });
   assert.deepEqual(plan.gridFrameIndices, [120]);
+});
+
+test("a segment restricts every sampled frame to its range", () => {
+  const plan = planned({ segmentStart: 80, segmentEnd: 189, loopMode: "pingpong" });
+  assert.ok(plan.gridFrameIndices.every((index) => index >= 80 && index <= 189));
+  assert.equal(plan.gridFrameIndices[0], 80);
+  assert.equal(plan.gridFrameIndices[8], 189);
+  assert.ok(plan.idleSourceIndices.every((index) => index >= 80 && index <= 189));
+});
+
+test("a segment outside the video is refused", () => {
+  assert.equal(planExtraction({ ...request, segmentStart: 100, segmentEnd: 300 }).ok, false);
+  assert.equal(planExtraction({ ...request, segmentStart: 50, segmentEnd: 10 }).ok, false);
+});
+
+test("ping-pong idle frames go forward then back and wrap without a jump", () => {
+  const plan = planned({ segmentStart: 0, segmentEnd: 99, loopMode: "pingpong", idleFrames: 60 });
+  const indices = plan.idleSourceIndices;
+  assert.equal(indices.length, 60);
+  assert.equal(indices[0], 0);
+  assert.equal(Math.max(...indices), 99);
+  assert.equal(indices.indexOf(99), 30);
+  const loopStep = Math.abs(indices[0] - indices[59]);
+  const typicalStep = Math.abs(indices[1] - indices[0]);
+  assert.ok(loopStep <= typicalStep + 1);
+});
+
+test("ping-pong never uses cross-fade weights", () => {
+  const plan = planned({ loopMode: "pingpong", fadeFrames: 8 });
+  assert.deepEqual(plan.fadeWeights, []);
+  assert.equal(plan.idleSourceIndices.length, 60);
+});
+
+test("loop mode parsing accepts only the two known modes", () => {
+  assert.equal(parseLoopMode("pingpong"), "pingpong");
+  assert.equal(parseLoopMode("crossfade"), "crossfade");
+  assert.equal(parseLoopMode("spin"), null);
+  assert.equal(parseLoopMode(undefined), null);
+});
+
+test("a segment ending on the last video frame is accepted", () => {
+  const plan = planned({ segmentStart: 100, segmentEnd: 240 });
+  assert.equal(plan.gridFrameIndices[8], 240);
+});
+
+test("a one-frame segment repeats that frame for every sample", () => {
+  const plan = planned({ segmentStart: 50, segmentEnd: 50, loopMode: "pingpong" });
+  assert.ok(plan.gridFrameIndices.every((index) => index === 50));
+  assert.ok(plan.idleSourceIndices.every((index) => index === 50));
+});
+
+test("a negative or fractional segment start is refused", () => {
+  assert.equal(planExtraction({ ...request, segmentStart: -1 }).ok, false);
+  assert.equal(planExtraction({ ...request, segmentStart: 1.5 }).ok, false);
+});
+
+test("ping-pong with an odd idle count still starts at the segment start and peaks within two frames of its end", () => {
+  const plan = planned({ segmentStart: 0, segmentEnd: 99, loopMode: "pingpong", idleFrames: 61 });
+  assert.equal(plan.idleSourceIndices[0], 0);
+  assert.ok(Math.max(...plan.idleSourceIndices) >= 97);
+  assert.equal(plan.idleSourceIndices.length, 61);
 });
