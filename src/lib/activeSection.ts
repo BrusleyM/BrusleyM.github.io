@@ -1,2 +1,4 @@
-export const activeSection = (sectionsInPageOrder: readonly string[], reached: ReadonlySet<string>) =>
-  sectionsInPageOrder.findLast((section) => reached.has(section)) ?? null;
+export function activeSection(sectionsInPageOrder: readonly string[], reached: ReadonlySet<string>, atPageEnd: boolean) {
+  if (atPageEnd && reached.size) return sectionsInPageOrder.at(-1) ?? null;
+  return sectionsInPageOrder.findLast((section) => reached.has(section)) ?? null;
+}
