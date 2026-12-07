@@ -51,6 +51,7 @@ require_integer WEBP_QUALITY "$quality"
 require_number YAW_RANGE_DEG "$yaw_range_deg"
 require_number PITCH_RANGE_DEG "$pitch_range_deg"
 (( quality <= 100 )) || fail "WEBP_QUALITY must be at most 100"
+[[ "$near_side_turns" == left || "$near_side_turns" == right ]] || fail "NEAR_SIDE_TURNS must be left or right"
 
 for tool in ffmpeg ffprobe cwebp node; do
   command -v "$tool" >/dev/null || fail "$tool is required"

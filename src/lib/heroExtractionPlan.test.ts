@@ -124,3 +124,8 @@ test("footage whose near side turns left is sampled backwards so higher indices 
 test("a near side that turns neither left nor right is refused", () => {
   assert.equal(planExtraction({ ...request, nearSideTurns: "up" }).ok, false);
 });
+
+test("the centre column samples the same source frame whichever way the near side turns", () => {
+  const centre = (nearSideTurns: string) => planned({ segmentStart: 19, segmentEnd: 101, nearSideTurns }).gridFrameIndices[4];
+  assert.equal(centre("left"), centre("right"));
+});
