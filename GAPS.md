@@ -2,7 +2,8 @@
 
 - Launch checklist not met: no privacy or terms page. Confirm Settings > Pages enforces HTTPS.
 - The browser tab icon (`src/app/icon.png`) is not the site's B mark; confirm it is the one you want.
-- Contact function: still to check on Netlify that the sixth message in a day is refused (`docs/contact-setup.md`, step 5).
+- Contact function: after deploy, send from the live site and check your copy, reply-to and the confirmation; check the `contact-limits` Blobs store exists and the sixth message in a day is refused (`docs/contact-setup.md`, step 5).
+- Netlify's per-minute rate limit answers without CORS headers, so the form reports it as unconfirmed, not as try again later.
 - Contact form abuse limits: someone rotating addresses can use up the daily cap, which blocks real visitors until the next UTC day. There is no CAPTCHA.
 - Pages cannot publish from a private repo on a free plan: make BrusleyM/BrusleyM.github.io public or confirm a paid plan, then set Settings > Pages > Source to GitHub Actions.
 - site.ts: email is empty on purpose, so no email link is shown.
