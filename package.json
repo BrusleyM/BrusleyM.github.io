@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node scripts/applySecurityPolicy.ts",
     "start": "next start",
     "lint": "eslint",
     "test": "node --test \"src/**/*.test.ts\""
