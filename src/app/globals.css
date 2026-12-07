@@ -572,7 +572,7 @@ main:focus-visible {
   display: block;
   width: 136px;
   height: 136px;
-  margin: 22px 0 18px -8px;
+  margin: 22px auto 18px;
   padding: 0;
   border: 0;
   background: none;
@@ -922,7 +922,7 @@ footer {
   .stats span { font-size: 10px; }
   .expertise-grid { grid-template-columns: 1fr; }
   .expertise-card { min-height: 0; padding: 26px 24px 34px; }
-  .model-viewer { margin: 16px 0 12px -8px; }
+  .model-viewer { margin: 16px auto 12px; }
   .work-grid { grid-template-columns: 1fr; }
   .confidential { min-height: 450px; }
   .project-row, .project-row.reverse { grid-template-columns: 1fr; gap: 38px; }
