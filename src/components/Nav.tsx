@@ -2,13 +2,16 @@
 
 import { FocusEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
 import { Logo } from "./Footer";
+import { useActiveSection } from "./useActiveSection";
 
 const items = ["Home", "About", "Expertise", "Work", "Projects", "Contact"];
+const sections = items.map((item) => item.toLowerCase());
 
 export function Nav() {
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
+  const active = useActiveSection(sections);
 
   useEffect(() => {
     if (open) menu.current?.querySelector("a")?.focus();
@@ -35,8 +38,9 @@ export function Nav() {
           {items.map((item, index) => (
             <a
               key={item}
-              href={`/#${item.toLowerCase()}`}
-              className={index === 0 ? "active" : ""}
+              href={`/#${sections[index]}`}
+              className={sections[index] === active ? "active" : ""}
+              aria-current={sections[index] === active ? "location" : undefined}
               onClick={() => setOpen(false)}
             >
               <span>0{index + 1}</span>
