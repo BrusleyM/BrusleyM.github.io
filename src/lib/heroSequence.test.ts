@@ -99,6 +99,12 @@ test("the render size follows the display size and pixel ratio but never exceeds
   assert.equal(renderSizeFor(testConfig, 2000, 1, false), 790);
 });
 
+test("the render size follows a pixel ratio of up to three", () => {
+  const wide = { ...testConfig, width: 2000, height: 2000, gridYaw: 1, gridPitch: 1, idleFrames: 4 };
+  assert.equal(renderSizeFor(wide, 300, 3, true), 900);
+  assert.equal(renderSizeFor(wide, 300, 4, true), 900);
+});
+
 test("an unmeasurable display falls back to the largest size the budget allows", () => {
   assert.equal(renderSizeFor(testConfig, 0, 1, false), 790);
   assert.equal(renderSizeFor(testConfig, Number.NaN, Number.NaN, false), 790);

@@ -3,7 +3,7 @@ set -euo pipefail
 
 usage() {
   echo "usage: scripts/extract-hero-frames.sh ORBIT.mp4" >&2
-  echo "env: OUT_DIR SEGMENT_START SEGMENT_END LOOP_MODE(crossfade|pingpong, default crossfade) CROP_SIZE CROP_X CROP_Y GRID_YAW IDLE_FRAMES LOOP_FADE_FRAMES YAW_RANGE_DEG PITCH_RANGE_DEG MAX_SIZE WEBP_QUALITY TONE_FILTER(ffmpeg filter baked into every frame)" >&2
+  echo "env: OUT_DIR SEGMENT_START SEGMENT_END LOOP_MODE(crossfade|pingpong, default crossfade) CROP_SIZE CROP_X CROP_Y GRID_YAW IDLE_FRAMES LOOP_FADE_FRAMES YAW_RANGE_DEG PITCH_RANGE_DEG MAX_SIZE WEBP_QUALITY TONE_FILTER(comma-separated ffmpeg filters baked into every frame)" >&2
   exit 2
 }
 
