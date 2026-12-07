@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ExternalLink } from "@/components/ExternalLink";
+import { trackedClick } from "@/lib/analytics";
 import CyanCoreSequence from "@/components/CyanCoreSequence";
 import { ContactForm } from "@/components/ContactForm";
 import { Footer } from "@/components/Footer";
@@ -33,7 +34,7 @@ export default function HomePage() {
               <a className="button primary" href="#projects">
                 Explore Projects <Arrow />
               </a>
-              <a className="button secondary" href={site.cvPath} download>
+              <a className="button secondary" href={site.cvPath} download {...trackedClick("cvDownload")}>
                 View CV <Arrow down />
               </a>
             </div>
@@ -202,7 +203,7 @@ export default function HomePage() {
               )}
               <div className="social-row">
                 {site.linkedin && (
-                  <ExternalLink href={site.linkedin}>
+                  <ExternalLink href={site.linkedin} {...trackedClick("linkedin")}>
                     LinkedIn <Arrow />
                   </ExternalLink>
                 )}
@@ -210,7 +211,7 @@ export default function HomePage() {
                   GitHub <Arrow />
                 </ExternalLink>
               </div>
-              <a className="button secondary cv-button" href={site.cvPath} download>
+              <a className="button secondary cv-button" href={site.cvPath} download {...trackedClick("cvDownload")}>
                 Download CV <Arrow down />
               </a>
             </div>
