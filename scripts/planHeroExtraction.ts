@@ -1,7 +1,24 @@
-import { planExtraction } from "../src/lib/heroExtractionPlan.ts";
+import { parseLoopMode, planExtraction } from "../src/lib/heroExtractionPlan.ts";
 
-const [gridYaw, idleFrames, fadeFrames, sourceSize, maxSize, videoFrameCount] = process.argv.slice(2).map(Number);
-const plan = planExtraction({ gridYaw, idleFrames, fadeFrames, sourceSize, maxSize, videoFrameCount });
+const [gridYaw, idleFrames, fadeFrames, sourceSize, maxSize, videoFrameCount, segmentStart, segmentEnd] = process.argv
+  .slice(2, 10)
+  .map(Number);
+const loopMode = parseLoopMode(process.argv[10]);
+if (!loopMode) {
+  console.error("error: the loop mode must be pingpong or crossfade");
+  process.exit(1);
+}
+const plan = planExtraction({
+  gridYaw,
+  idleFrames,
+  fadeFrames,
+  sourceSize,
+  maxSize,
+  videoFrameCount,
+  segmentStart,
+  segmentEnd,
+  loopMode,
+});
 
 if (!plan.ok) {
   console.error(`error: ${plan.reason}`);

@@ -3,7 +3,7 @@ set -euo pipefail
 
 usage() {
   echo "usage: scripts/extract-hero-frames.sh ORBIT.mp4" >&2
-  echo "env: OUT_DIR GRID_YAW IDLE_FRAMES LOOP_FADE_FRAMES YAW_RANGE_DEG PITCH_RANGE_DEG MAX_SIZE WEBP_QUALITY" >&2
+  echo "env: OUT_DIR SEGMENT_START SEGMENT_END LOOP_MODE(crossfade|pingpong, default crossfade) CROP_SIZE CROP_X CROP_Y GRID_YAW IDLE_FRAMES LOOP_FADE_FRAMES YAW_RANGE_DEG PITCH_RANGE_DEG MAX_SIZE WEBP_QUALITY" >&2
   exit 2
 }
 
@@ -13,7 +13,7 @@ fail() {
 }
 
 require_integer() {
-  [[ "$2" =~ ^[0-9]+$ ]] || fail "$1 must be a non-negative integer"
+  [[ "$2" =~ ^(0|[1-9][0-9]*)$ ]] || fail "$1 must be a non-negative integer without leading zeros"
 }
 
 require_number() {
@@ -28,6 +28,12 @@ out_dir="${OUT_DIR:-$root/public/hero}"
 grid_yaw="${GRID_YAW:-9}"
 idle_frames="${IDLE_FRAMES:-60}"
 fade_frames="${LOOP_FADE_FRAMES:-8}"
+loop_mode="${LOOP_MODE:-crossfade}"
+crop_size="${CROP_SIZE:-}"
+crop_x="${CROP_X:-}"
+crop_y="${CROP_Y:-}"
+segment_start="${SEGMENT_START:-0}"
+segment_end="${SEGMENT_END:-}"
 yaw_range_deg="${YAW_RANGE_DEG:-15}"
 pitch_range_deg="${PITCH_RANGE_DEG:-1}"
 max_size="${MAX_SIZE:-1200}"
@@ -36,6 +42,11 @@ quality="${WEBP_QUALITY:-80}"
 require_integer GRID_YAW "$grid_yaw"
 require_integer IDLE_FRAMES "$idle_frames"
 require_integer LOOP_FADE_FRAMES "$fade_frames"
+require_integer SEGMENT_START "$segment_start"
+[[ -z "$segment_end" ]] || require_integer SEGMENT_END "$segment_end"
+for crop_value in "$crop_size" "$crop_x" "$crop_y"; do
+  [[ -z "$crop_value" ]] || require_integer CROP "$crop_value"
+done
 require_integer MAX_SIZE "$max_size"
 require_integer WEBP_QUALITY "$quality"
 require_number YAW_RANGE_DEG "$yaw_range_deg"
@@ -46,16 +57,27 @@ for tool in ffmpeg ffprobe cwebp node; do
   command -v "$tool" >/dev/null || fail "$tool is required"
 done
 
-source_size="$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0:s=x "$input" | awk -Fx '{print ($1 < $2) ? $1 : $2}')"
+source_dimensions="$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0:s=x "$input")"
+source_width="${source_dimensions%x*}"
+source_height="${source_dimensions#*x}"
+[[ "$source_width" =~ ^[0-9]+$ && "$source_height" =~ ^[0-9]+$ ]] || fail "could not read the video size"
+shortest_side=$(( source_width < source_height ? source_width : source_height ))
+source_size="${crop_size:-$shortest_side}"
+crop_x="${crop_x:-$(( (source_width - source_size) / 2 ))}"
+crop_y="${crop_y:-$(( (source_height - source_size) / 2 ))}"
+(( source_size <= shortest_side && crop_x + source_size <= source_width && crop_y + source_size <= source_height )) || fail "the crop lies outside the video"
 video_frames="$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of csv=p=0 "$input")"
 [[ -n "$source_size" && "$video_frames" =~ ^[0-9]+$ ]] || fail "could not read the video stream"
 
-plan="$(NODE_NO_WARNINGS=1 node "$root/scripts/planHeroExtraction.ts" "$grid_yaw" "$idle_frames" "$fade_frames" "$source_size" "$max_size" "$video_frames")"
+segment_end="${segment_end:-$(( video_frames - 1 ))}"
+
+plan="$(NODE_NO_WARNINGS=1 node "$root/scripts/planHeroExtraction.ts" "$grid_yaw" "$idle_frames" "$fade_frames" "$source_size" "$max_size" "$video_frames" "$segment_start" "$segment_end" "$loop_mode")"
 size="$(sed -n 1p <<<"$plan")"
 poster_size="$(sed -n 2p <<<"$plan")"
 read -r -a grid_indices <<<"$(sed -n 3p <<<"$plan")"
 read -r -a idle_indices <<<"$(sed -n 4p <<<"$plan")"
 read -r -a fade_weights <<<"$(sed -n 5p <<<"$plan")"
+fade_frames="${#fade_weights[@]}"
 
 scratch="$(mktemp -d)"
 trap 'rm -rf "$scratch"' EXIT
@@ -65,8 +87,8 @@ mkdir -p "$staged/grid" "$staged/idle"
 extract() {
   local frame_index="$1" frame_size="$2" destination="$3"
   rm -f "$destination"
-  ffmpeg -v error -y -i "$input" \
-    -vf "select=eq(n\,${frame_index}),scale=${frame_size}:${frame_size}:force_original_aspect_ratio=increase,crop=${frame_size}:${frame_size}" \
+  ffmpeg -v error -y -an -noautorotate -i "$input" \
+    -vf "select=eq(n\,${frame_index}),crop=${source_size}:${source_size}:${crop_x}:${crop_y},scale=${frame_size}:${frame_size}" \
     -frames:v 1 "$destination"
   [[ -s "$destination" ]] || fail "video frame $frame_index could not be extracted"
 }

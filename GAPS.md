@@ -10,3 +10,4 @@
 - About photo and bio text need the owner's own words.
 - Hero sequence: the render size is chosen once at load, so a later device pixel ratio or breakpoint change keeps the old size (accepted limitation). Idle frames are sized for idle plus grid on hover-capable devices even if the pointer never arrives; raise `maxDecodedBytes` in `heroConfig.ts` if frames look soft.
 - Hero sequence: capability checks (reduced motion, hover) run at load; only a switch to reduced motion stops playback at runtime, other changes need a reload (accepted limitation).
+- Hero frames: the Veo clip gives a one-direction yaw sweep of unknown angle; if exact degrees matter, render the real model instead. See `docs/hero-frames.md`.
