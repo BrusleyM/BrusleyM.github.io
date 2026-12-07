@@ -13,7 +13,6 @@ const request: ExtractionRequest = {
 
 function planned(overrides: Partial<ExtractionRequest> = {}) {
   const result = planExtraction({ ...request, ...overrides });
-  assert.equal(result.ok, true);
   if (!result.ok) throw new Error(result.reason);
   return result;
 }
