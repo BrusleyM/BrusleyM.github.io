@@ -12,6 +12,6 @@ export const site = {
   github: "https://github.com/BrusleyM",
   formEndpoint: "",
   analyticsEndpoint: "https://brusleym.goatcounter.com/count",
-  cvPath: "/cv/cv.pdf",
+  cvPath: "/cv/Brusley Masemola CV.pdf",
   portrait: { src: "/portrait.webp", width: 1040, height: 1108, alt: "Portrait of Brusley" },
 };
