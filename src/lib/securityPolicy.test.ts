@@ -6,6 +6,7 @@ import { contentSecurityPolicyFor, withSecurityMeta } from "./securityPolicy.ts"
 const none = { script: [], connect: [], image: [] };
 
 const sha = (content: string) => `'sha256-${createHash("sha256").update(content).digest("base64")}'`;
+const inPolicyOrder = (...contents: string[]) => contents.map(sha).sort().join(" ");
 const directive = (policy: string, name: string) => policy.split("; ").find((part) => part.startsWith(`${name} `));
 
 const page = [
@@ -19,7 +20,7 @@ test("every inline script and style is allowed by its hash and nothing else inli
   const policy = contentSecurityPolicyFor([page], none);
   assert.equal(
     directive(policy, "script-src"),
-    `script-src 'self' ${sha('self.a="<p style=\\"color:blue\\">"')} ${sha("self.b=1")}`,
+    `script-src 'self' ${inPolicyOrder('self.a="<p style=\\"color:blue\\">"', "self.b=1")}`,
   );
   assert.equal(directive(policy, "style-src"), `style-src 'self' ${sha("body{margin:0}")}`);
   assert.doesNotMatch(policy, /unsafe-inline|unsafe-eval/);
@@ -29,7 +30,7 @@ test("style attributes are hashed as the browser reads them and markup inside sc
   const policy = contentSecurityPolicyFor([page], none);
   assert.equal(
     directive(policy, "style-src-attr"),
-    `style-src-attr 'unsafe-hashes' ${sha("color:red")} ${sha('font-family:"A"')}`,
+    `style-src-attr 'unsafe-hashes' ${inPolicyOrder("color:red", 'font-family:"A"')}`,
   );
 });
 
