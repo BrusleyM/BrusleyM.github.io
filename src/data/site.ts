@@ -11,6 +11,7 @@ export const site = {
   linkedin: "https://www.linkedin.com/in/brusley-masemola-509625129",
   github: "https://github.com/BrusleyM",
   formEndpoint: "",
+  analyticsEndpoint: "https://brusleym.goatcounter.com/count",
   cvPath: "/cv/cv.pdf",
   portrait: { src: "/portrait.webp", width: 1040, height: 1108, alt: "Portrait of Brusley" },
 };

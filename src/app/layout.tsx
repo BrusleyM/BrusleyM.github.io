@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Analytics } from "@/components/Analytics";
 import { site } from "@/data/site";
+import { analyticsEndpoint } from "@/lib/analytics";
 import { homeTitle } from "@/lib/pageMetadata";
 import "./globals.css";
 
@@ -16,7 +18,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
-      <body>{children}</body>
+      <body>
+        {children}
+        {analyticsEndpoint && <Analytics endpoint={analyticsEndpoint} />}
+      </body>
     </html>
   );
 }

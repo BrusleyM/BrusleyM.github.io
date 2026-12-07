@@ -1,6 +1,6 @@
 # Open gaps
 
-- Launch checklist not met: no privacy or terms page, no custom 404 page, no analytics. Confirm Settings > Pages enforces HTTPS.
+- Launch checklist not met: no privacy or terms page. Confirm Settings > Pages enforces HTTPS.
 - The browser tab icon (`src/app/icon.png`) is not the site's B mark; confirm it is the one you want.
 - Contact function is not deployed yet: follow `docs/contact-setup.md`, then run its checks, including the rate limit and the Blobs store, which only exist on Netlify.
 - Contact form abuse limits: someone rotating addresses can use up the daily cap, which blocks real visitors until the next UTC day. There is no CAPTCHA.
