@@ -63,12 +63,11 @@ export default function HomePage() {
             </div>
             <div className="about-copy">
               <p className="large">
-                I’m a software engineer and an all-rounder, working across software development, DevOps engineering and
-                emerging technology.
+                I’m a software engineer working across immersive technology, web, backends and DevOps.
               </p>
               <p className="about-detail">
-                I love playing games, so I gamify learning to help a workforce enjoy training, and I build systems that
-                tackle real issues, from medicine and digital twinning all the way to games.
+                I love playing games, so I gamify learning to make training something a workforce enjoys, and I build systems
+                that tackle real issues, from medicine and digital twinning to games.
               </p>
               <div className="stats">
                 <div>
@@ -99,6 +98,7 @@ export default function HomePage() {
                   <h3>{item.title}</h3>
                   <p>{item.text}</p>
                   <Chips tags={item.tags} />
+                  {item.design && <p className="design-note">{item.design}</p>}
                 </article>
               ))}
             </div>
