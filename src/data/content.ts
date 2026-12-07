@@ -61,6 +61,20 @@ export const clientWork: {
   },
 ];
 
+export const confidentialWork: {
+  code: string;
+  title: string;
+  text: string;
+  tags: string[];
+}[] = [
+  {
+    code: "R&D / 04",
+    title: "Confidential XR project.",
+    text: "Meta Quest mixed-reality experience, currently in development.",
+    tags: ["Meta Quest", "Mixed Reality"],
+  },
+];
+
 type ProjectCard = {
   slug: string;
   no: string;
@@ -86,7 +100,7 @@ export const projects = [
     no: "02",
     name: "Ping-Pong VR",
     label: "Immersive sports simulation",
-    text: "A responsive VR table-tennis experience with a guided tutorial, natural interaction and physically convincing play.",
+    text: "A VR table-tennis game for Meta Quest with an AI opponent and a guided tutorial.",
     tags: ["OpenXR", "C#", "Physics", "Meta Quest"],
     visual: "pingpong",
   },

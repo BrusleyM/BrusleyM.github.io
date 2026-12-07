@@ -54,7 +54,7 @@ Paths: PP = repository `BrusleyM/Ping-Pong` (`Assets/_Project/Scripts` for code)
 2. **Framing in the problem sections** ("one game, three kinds of opponent", "the tutorial teaches the controls and the rules"; Framework "a guided flow as one reusable runner") is my reading of the code and READMEs, not a statement from you. Confirm or reword.
 3. **Timeline, team size, dates, outcomes.** None in the drafts and none found. Add only what you can state.
 4. **Meta XR SDK version.** `HANDOFF.md` says 78, Notion says 205, the manifest says 209. The draft names no version.
-5. **Is online play live for players?** PR 150 is merged, but I did not check the Meta release state. `HANDOFF.md` is dated 2026-11-13 and is out of date.
+5. **Is online play live for players?** A reviewer reports the online button is disabled in the game, so the home-page card no longer mentions online play. The Ping-Pong draft (tagline, overview, objectives) still does and must be reworded or confirmed before it is published. PR 150 is merged, but I did not check the Meta release state. `HANDOFF.md` is dated 2026-11-13 and is out of date.
 6. **Notion.** Only the Ping Pong task database schema and Framework page search snippets were read, not task rows or ticket bodies. Nothing in the drafts relies on Notion.
 7. **Technologies for NEOXR** come from the existing page content, not from a source I checked.
 8. **Screenshots, video, store or repo links** for both projects.

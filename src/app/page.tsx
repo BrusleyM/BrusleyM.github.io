@@ -5,8 +5,8 @@ import { Footer } from "@/components/Footer";
 import { Arrow, Chevron, Lock } from "@/components/Icons";
 import { Nav } from "@/components/Nav";
 import { Chips, SectionTitle, TechnicalVisual } from "@/components/Parts";
-import { clientWork, expertise, philosophy, projects } from "@/data/content";
-import { publishedSlugs } from "@/data/publishedCaseStudies";
+import { clientWork, confidentialWork, expertise, philosophy, projects } from "@/data/content";
+import { caseStudyHref, publishedSlugs } from "@/data/publishedCaseStudies";
 import { site } from "@/data/site";
 
 export default function HomePage() {
@@ -75,7 +75,7 @@ export default function HomePage() {
               </div>
               <div className="stats">
                 <div>
-                  <strong>{String(clientWork.length + 1).padStart(2, "0")}</strong>
+                  <strong>{String(clientWork.length + confidentialWork.length).padStart(2, "0")}</strong>
                   <span>Client engagements</span>
                 </div>
                 <div>
@@ -129,18 +129,20 @@ export default function HomePage() {
                 </div>
               </article>
             ))}
-            <article className="work-card confidential">
-              <div className="lock-wrap">
-                <Lock />
-                <span>Protected work</span>
-              </div>
-              <div className="work-content">
-                <p className="work-code">R&D / 04</p>
-                <h3>Confidential XR project.</h3>
-                <p>Meta Quest mixed-reality experience, currently in development.</p>
-                <Chips tags={["Meta Quest", "Mixed Reality"]} />
-              </div>
-            </article>
+            {confidentialWork.map((work) => (
+              <article className="work-card confidential" key={work.code}>
+                <div className="lock-wrap">
+                  <Lock />
+                  <span>Protected work</span>
+                </div>
+                <div className="work-content">
+                  <p className="work-code">{work.code}</p>
+                  <h3>{work.title}</h3>
+                  <p>{work.text}</p>
+                  <Chips tags={work.tags} />
+                </div>
+              </article>
+            ))}
           </div>
         </section>
 
@@ -159,7 +161,7 @@ export default function HomePage() {
                     <p>{project.text}</p>
                     <Chips tags={[...project.tags]} />
                     {publishedSlugs.has(project.slug) && (
-                      <Link className="text-button" href={`/projects/${project.slug}/`}>
+                      <Link className="text-button" href={caseStudyHref(project.slug)}>
                         View case study <Chevron />
                       </Link>
                     )}
