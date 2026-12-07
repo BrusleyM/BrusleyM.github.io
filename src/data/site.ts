@@ -1,8 +1,11 @@
+const name = "Brusley";
+const role = "XR Developer and Software Engineer";
+
 export const site = {
-  name: "Brusley",
-  role: "XR Developer and Software Engineer",
+  name,
+  role,
   url: "https://brusleym.github.io",
-  shareImage: { url: "/share-image.jpg", width: 1200, height: 630, alt: "Brusley, XR Developer and Software Engineer" },
+  shareImage: { url: "/share-image.jpg", width: 1200, height: 630, alt: `${name}, ${role}` },
   description: "Immersive training, simulation and intelligent systems.",
   email: "",
   linkedin: "",

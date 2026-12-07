@@ -4,7 +4,7 @@ import { Footer } from "@/components/Footer";
 import { Arrow } from "@/components/Icons";
 import { Nav } from "@/components/Nav";
 import { Chips, SectionTitle, TechnicalVisual } from "@/components/Parts";
-import { caseStudyHref, caseStudyRouteParams, findNextPublished, publishedCaseStudies } from "@/data/publishedCaseStudies";
+import { caseStudyHref, caseStudyRouteParams, findNextPublished, findPublished, publishedCaseStudies } from "@/data/publishedCaseStudies";
 import { pageMetadata, titleFor } from "@/lib/pageMetadata";
 
 export const generateStaticParams = caseStudyRouteParams;
@@ -13,14 +13,14 @@ export const dynamicParams = false;
 
 export async function generateMetadata({ params }: PageProps<"/projects/[slug]">) {
   const { slug } = await params;
-  const entry = publishedCaseStudies.find((item) => item.project.slug === slug);
+  const entry = findPublished(publishedCaseStudies, slug);
   if (!entry) notFound();
   return pageMetadata({ title: titleFor(entry.project.name), description: entry.study.tagline, path: caseStudyHref(entry.project.slug) });
 }
 
 export default async function CaseStudyPage({ params }: PageProps<"/projects/[slug]">) {
   const { slug } = await params;
-  const entry = publishedCaseStudies.find((item) => item.project.slug === slug);
+  const entry = findPublished(publishedCaseStudies, slug);
   if (!entry) notFound();
   const { project, study } = entry;
   const next = findNextPublished(publishedCaseStudies, slug);
