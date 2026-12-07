@@ -280,7 +280,7 @@ h1 span,
   letter-spacing: .06em;
   text-decoration: none;
   text-transform: uppercase;
-  transition: border-color 180ms ease, background 180ms ease, color 180ms ease, transform 180ms ease;
+  transition: border-color 180ms ease, background 180ms ease, color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
   cursor: pointer;
 }
 
@@ -309,6 +309,10 @@ h1 span,
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   animation: run-around 4s linear infinite;
+}
+
+.button[aria-disabled="true"]::before {
+  display: none;
 }
 
 @keyframes run-around {
@@ -989,5 +993,6 @@ footer {
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .button::before { display: none; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
