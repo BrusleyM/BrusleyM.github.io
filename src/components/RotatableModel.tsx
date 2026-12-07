@@ -3,11 +3,10 @@
 import { KeyboardEvent, PointerEvent, useRef, useState } from "react";
 import { expertiseModels } from "@/data/expertiseModels";
 import type { ExpertiseIconName } from "@/data/content";
-import { edgePaths, facingViewer, turn } from "@/lib/wireframe";
+import { edgePaths, startingView, turn } from "@/lib/wireframe";
 
 const radiansPerPixel = 0.012;
 const radiansPerKey = 0.2;
-const initialOrientation = turn(facingViewer, 0.35, -0.25);
 
 const keyTurns: Record<string, readonly [number, number]> = {
   ArrowLeft: [-radiansPerKey, 0],
@@ -17,14 +16,15 @@ const keyTurns: Record<string, readonly [number, number]> = {
 };
 
 export function RotatableModel({ name, title }: { name: ExpertiseIconName; title: string }) {
-  const [orientation, setOrientation] = useState(initialOrientation);
+  const [orientation, setOrientation] = useState(startingView);
   const grip = useRef<{ id: number; x: number; y: number } | null>(null);
   const { near, far } = edgePaths(expertiseModels[name], orientation);
 
   const rotate = (rightwards: number, downwards: number) =>
     setOrientation((current) => turn(current, rightwards, downwards));
 
-  const startDrag = (event: PointerEvent<HTMLButtonElement>) => {
+  const startDrag = (event: PointerEvent<HTMLDivElement>) => {
+    if (grip.current || event.button !== 0) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     grip.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
   };
@@ -36,8 +36,8 @@ export function RotatableModel({ name, title }: { name: ExpertiseIconName; title
     grip.current = { id: held.id, x: event.clientX, y: event.clientY };
   };
 
-  const endDrag = () => {
-    grip.current = null;
+  const endDrag = (event: PointerEvent) => {
+    if (grip.current?.id === event.pointerId) grip.current = null;
   };
 
   const rotateWithKeys = (event: KeyboardEvent) => {
@@ -48,10 +48,12 @@ export function RotatableModel({ name, title }: { name: ExpertiseIconName; title
   };
 
   return (
-    <button
-      type="button"
+    <div
+      role="application"
+      tabIndex={0}
       className="model-viewer"
-      aria-label={`Rotate the ${title} model: drag it or use the arrow keys`}
+      aria-roledescription="3D model"
+      aria-label={`${title}: drag or use the arrow keys to rotate`}
       onPointerDown={startDrag}
       onPointerMove={drag}
       onPointerUp={endDrag}
@@ -62,6 +64,6 @@ export function RotatableModel({ name, title }: { name: ExpertiseIconName; title
         <path className="far-edges" d={far} />
         <path d={near} />
       </svg>
-    </button>
+    </div>
   );
 }

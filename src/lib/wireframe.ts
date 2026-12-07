@@ -34,6 +34,12 @@ export const apply = (orientation: Orientation, point: Vector): Vector => [
   dot(orientation[2], point),
 ];
 
+export const startingView: Orientation = [
+  [0.939373, 0, 0.342898],
+  [0.084834, 0.968912, -0.232405],
+  [-0.332238, 0.247404, 0.91017],
+];
+
 export function turn([x, y, z]: Orientation, rightwards: number, downwards: number): Orientation {
   const sinRight = Math.sin(rightwards);
   const cosRight = Math.cos(rightwards);
