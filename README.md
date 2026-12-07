@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# brusleym.github.io
 
-## Getting Started
+Brusley's portfolio: a Next.js App Router site, statically exported and served by GitHub Pages at https://brusleym.github.io/.
 
-First, run the development server:
+## Run it
+
+Needs Node 22.18 or later.
+
+```bash
+npm ci
+```
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+```bash
+npm run lint
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm test
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+```
 
-## Learn More
+The static site is written to `out/`.
 
-To learn more about Next.js, take a look at the following resources:
+## Change the content
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| What | Where |
+| --- | --- |
+| Name, links, email, form endpoint, CV, portrait | `src/data/site.ts` |
+| Expertise, client work, projects | `src/data/content.ts` |
+| Case studies | `src/data/caseStudies.ts` (only `status: "published"` entries are built) |
+| Hero frames | `public/hero/`, see `docs/hero-frames.md` |
+| Styles | `src/app/globals.css` |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The contact form and the email and LinkedIn links stay hidden while their values in `site.ts` are empty.
 
-## Deploy on Vercel
+## Deploy
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+A push to `main` runs `.github/workflows/deploy.yml`, which builds the site and publishes `out/` to GitHub Pages.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Rules
+
+- Publish only claims that have been verified (see `docs/case-study-verification.md`).
+- Confidential client work is shown anonymised; keep every identifying detail out of this repository.
+- Open work is tracked in `GAPS.md`.
