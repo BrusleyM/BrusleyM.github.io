@@ -567,15 +567,36 @@ main:focus-visible {
   font-size: 10px;
 }
 
-.expertise-icon {
-  display: grid;
-  width: 56px;
-  height: 56px;
-  margin: 46px 0 34px;
-  border: 1px solid #354353;
+.model-viewer {
+  display: block;
+  width: 136px;
+  height: 136px;
+  margin: 22px 0 18px -8px;
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--cyan);
-  place-items: center;
+  cursor: grab;
+  touch-action: none;
 }
+
+.model-viewer:active { cursor: grabbing; }
+
+.model-viewer svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.model-viewer path {
+  stroke-width: 1.3px;
+  vector-effect: non-scaling-stroke;
+}
+
+.model-viewer .far-edges { opacity: .35; }
 
 .expertise-card h3,
 .work-content h3,
@@ -900,7 +921,7 @@ footer {
   .stats span { font-size: 10px; }
   .expertise-grid { grid-template-columns: 1fr; }
   .expertise-card { min-height: 0; padding: 26px 24px 34px; }
-  .expertise-icon { margin: 30px 0 28px; }
+  .model-viewer { margin: 16px 0 12px -8px; }
   .work-grid { grid-template-columns: 1fr; }
   .confidential { min-height: 450px; }
   .project-row, .project-row.reverse { grid-template-columns: 1fr; gap: 38px; }
