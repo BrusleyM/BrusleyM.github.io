@@ -7,10 +7,11 @@ export type HeroScheduler = {
 
 type SchedulerOptions = {
   visibilityTarget: Element;
+  beat: () => boolean;
   tick: (elapsedSeconds: number) => boolean;
 };
 
-export function createHeroScheduler({ visibilityTarget, tick }: SchedulerOptions): HeroScheduler {
+export function createHeroScheduler({ visibilityTarget, beat, tick }: SchedulerOptions): HeroScheduler {
   let onScreen = false;
   let animationFrame = 0;
   let idleTimer = 0;
@@ -23,6 +24,7 @@ export function createHeroScheduler({ visibilityTarget, tick }: SchedulerOptions
     const elapsed = lastTimestamp === null ? 0 : (timestamp - lastTimestamp) / 1000;
     lastTimestamp = timestamp;
     if (tick(elapsed) && runnable()) animationFrame = requestAnimationFrame(frame);
+    else lastTimestamp = null;
   };
 
   const wake = () => {
@@ -36,9 +38,13 @@ export function createHeroScheduler({ visibilityTarget, tick }: SchedulerOptions
     lastTimestamp = null;
   };
 
+  const playNextBeat = () => {
+    if (beat()) wake();
+  };
+
   const synchronize = () => {
     if (runnable()) {
-      if (!idleTimer) idleTimer = window.setInterval(wake, 1000 / heroMotion.idleFramesPerSecond);
+      if (!idleTimer) idleTimer = window.setInterval(playNextBeat, 1000 / heroMotion.idleFramesPerSecond);
       wake();
       return;
     }

@@ -18,7 +18,6 @@ export const posterSize = 1200;
 export const heroMotion = {
   idleFramesPerSecond: 10,
   positionRatePerSecond: 8,
-  mixRatePerSecond: 6,
   settleEpsilon: 0.002,
   longestStepSeconds: 0.25,
 } as const;

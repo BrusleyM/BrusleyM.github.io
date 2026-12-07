@@ -1,17 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { parseLoopMode, planExtraction, sampledFrameIndex, type ExtractionRequest } from "./heroExtractionPlan.ts";
+import { planExtraction, sampledFrameIndex, type ExtractionRequest } from "./heroExtractionPlan.ts";
 
 const request: ExtractionRequest = {
   gridYaw: 9,
   idleFrames: 60,
-  fadeFrames: 8,
   sourceSize: 1080,
   maxSize: 1200,
   videoFrameCount: 241,
   segmentStart: 0,
   segmentEnd: 240,
-  loopMode: "crossfade",
 };
 
 function planned(overrides: Partial<ExtractionRequest> = {}) {
@@ -53,28 +51,8 @@ test("the poster keeps the contract size independent of the frame budget", () =>
   assert.equal(planned({ sourceSize: 500 }).posterSize, 500);
 });
 
-test("idle sampling reads the idle frames plus the cross-fade tail", () => {
-  assert.equal(planned().idleSourceIndices.length, 68);
-});
-
-test("fade weights ramp strictly between zero and one", () => {
-  const weights = planned().fadeWeights;
-  assert.equal(weights.length, 8);
-  assert.ok(weights.every((weight, index) => weight > 0 && weight < 1 && (index === 0 || weight > weights[index - 1])));
-});
-
-test("no loop fade yields no weights and idle frames only", () => {
-  const plan = planned({ fadeFrames: 0 });
-  assert.deepEqual(plan.fadeWeights, []);
-  assert.equal(plan.idleSourceIndices.length, 60);
-});
-
 test("an even yaw column count is refused because there would be no centre frame", () => {
   assert.equal(planExtraction({ ...request, gridYaw: 8 }).ok, false);
-});
-
-test("a fade as long as the idle loop is refused", () => {
-  assert.equal(planExtraction({ ...request, fadeFrames: 60 }).ok, false);
 });
 
 test("too many frames are refused", () => {
@@ -94,12 +72,12 @@ test("non-numeric inputs are refused", () => {
 });
 
 test("a single yaw column with one idle frame is planned", () => {
-  const plan = planned({ gridYaw: 1, idleFrames: 1, fadeFrames: 0 });
+  const plan = planned({ gridYaw: 1, idleFrames: 1 });
   assert.deepEqual(plan.gridFrameIndices, [120]);
 });
 
 test("a segment restricts every sampled frame to its range", () => {
-  const plan = planned({ segmentStart: 80, segmentEnd: 189, loopMode: "pingpong" });
+  const plan = planned({ segmentStart: 80, segmentEnd: 189 });
   assert.ok(plan.gridFrameIndices.every((index) => index >= 80 && index <= 189));
   assert.equal(plan.gridFrameIndices[0], 80);
   assert.equal(plan.gridFrameIndices[8], 189);
@@ -111,38 +89,13 @@ test("a segment outside the video is refused", () => {
   assert.equal(planExtraction({ ...request, segmentStart: 50, segmentEnd: 10 }).ok, false);
 });
 
-test("ping-pong idle frames go forward then back and wrap without a jump", () => {
-  const plan = planned({ segmentStart: 0, segmentEnd: 99, loopMode: "pingpong", idleFrames: 60 });
-  const indices = plan.idleSourceIndices;
-  assert.equal(indices.length, 60);
-  assert.equal(indices[0], 0);
-  assert.equal(Math.max(...indices), 99);
-  assert.equal(indices.indexOf(99), 30);
-  const loopStep = Math.abs(indices[0] - indices[59]);
-  const typicalStep = Math.abs(indices[1] - indices[0]);
-  assert.ok(loopStep <= typicalStep + 1);
-});
-
-test("ping-pong never uses cross-fade weights", () => {
-  const plan = planned({ loopMode: "pingpong", fadeFrames: 8 });
-  assert.deepEqual(plan.fadeWeights, []);
-  assert.equal(plan.idleSourceIndices.length, 60);
-});
-
-test("loop mode parsing accepts only the two known modes", () => {
-  assert.equal(parseLoopMode("pingpong"), "pingpong");
-  assert.equal(parseLoopMode("crossfade"), "crossfade");
-  assert.equal(parseLoopMode("spin"), null);
-  assert.equal(parseLoopMode(undefined), null);
-});
-
 test("a segment ending on the last video frame is accepted", () => {
   const plan = planned({ segmentStart: 100, segmentEnd: 240 });
   assert.equal(plan.gridFrameIndices[8], 240);
 });
 
 test("a one-frame segment repeats that frame for every sample", () => {
-  const plan = planned({ segmentStart: 50, segmentEnd: 50, loopMode: "pingpong" });
+  const plan = planned({ segmentStart: 50, segmentEnd: 50 });
   assert.ok(plan.gridFrameIndices.every((index) => index === 50));
   assert.ok(plan.idleSourceIndices.every((index) => index === 50));
 });
@@ -152,9 +105,10 @@ test("a negative or fractional segment start is refused", () => {
   assert.equal(planExtraction({ ...request, segmentStart: 1.5 }).ok, false);
 });
 
-test("ping-pong with an odd idle count still starts at the segment start and peaks within two frames of its end", () => {
-  const plan = planned({ segmentStart: 0, segmentEnd: 99, loopMode: "pingpong", idleFrames: 61 });
-  assert.equal(plan.idleSourceIndices[0], 0);
-  assert.ok(Math.max(...plan.idleSourceIndices) >= 97);
-  assert.equal(plan.idleSourceIndices.length, 61);
+test("idle frames are whole source frames spread evenly over the segment", () => {
+  const plan = planned({ segmentStart: 19, segmentEnd: 101, idleFrames: 48 });
+  assert.equal(plan.idleSourceIndices.length, 48);
+  assert.equal(plan.idleSourceIndices[0], 19);
+  assert.equal(plan.idleSourceIndices[47], 101);
+  assert.equal(new Set(plan.idleSourceIndices).size, 48);
 });

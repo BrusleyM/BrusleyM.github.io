@@ -1,30 +1,18 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  blendLayers,
-  type FrameLayer,
   centreGridPosition,
   gridFramePath,
   gridFramePaths,
-  idleFrameIndex,
+  idleFrameForYaw,
   idleFramePath,
   idleFramePaths,
   pointerToGridPosition,
   planRender,
   renderSizeFor,
+  yawForIdleFrame,
 } from "./heroSequence.ts";
 import { testConfig } from "./testConfig.ts";
-
-function layerWeights(layers: FrameLayer[]) {
-  const weights = new Map<string, number>();
-  let remaining = 1;
-  for (let index = layers.length - 1; index >= 0; index -= 1) {
-    const layer = layers[index];
-    weights.set(`${layer.pitch}_${layer.yaw}`, remaining * layer.alpha);
-    remaining *= 1 - layer.alpha;
-  }
-  return weights;
-}
 
 test("the pointer in the middle of the frame maps to the centre grid frame", () => {
   assert.deepEqual(centreGridPosition(testConfig), { yaw: 4, pitch: 2 });
@@ -49,41 +37,6 @@ test("the grid size comes from the config instead of fixed numbers", () => {
   const small = { ...testConfig, gridYaw: 3, gridPitch: 3 };
   assert.deepEqual(pointerToGridPosition(small, 1, 1), { yaw: 2, pitch: 2 });
   assert.equal(gridFramePaths(small).length, 9);
-});
-
-test("a position exactly on a grid frame yields one fully opaque layer", () => {
-  assert.deepEqual(blendLayers(testConfig, { yaw: 3, pitch: 2 }), [{ yaw: 3, pitch: 2, alpha: 1 }]);
-});
-
-test("a position on the last grid frame stays inside the grid", () => {
-  assert.deepEqual(blendLayers(testConfig, { yaw: 8, pitch: 4 }), [{ yaw: 8, pitch: 4, alpha: 1 }]);
-});
-
-test("a position halfway between two frames blends them with equal weight", () => {
-  const layers = blendLayers(testConfig, { yaw: 3.5, pitch: 2 });
-  assert.equal(layers.length, 2);
-  assert.equal(layers[0].alpha, 1);
-  assert.ok(Math.abs(layers[1].alpha - 0.5) < 1e-9);
-});
-
-test("blended layers reproduce the bilinear weights of the four surrounding frames", () => {
-  const weights = layerWeights(blendLayers(testConfig, { yaw: 3.25, pitch: 1.75 }));
-  assert.ok(Math.abs((weights.get("2_3") ?? 0) - 0.75 * 0.75) < 1e-9);
-  assert.ok(Math.abs((weights.get("1_4") ?? 0) - 0.25 * 0.25) < 1e-9);
-  const total = [...weights.values()].reduce((sum, weight) => sum + weight, 0);
-  assert.ok(Math.abs(total - 1) < 1e-9);
-});
-
-test("a non-finite grid position still yields a valid single layer", () => {
-  const layers = blendLayers(testConfig, { yaw: Number.NaN, pitch: Number.NaN });
-  assert.equal(layers.length, 1);
-  assert.equal(layers[0].alpha, 1);
-});
-
-test("the idle loop wraps around after the last idle frame", () => {
-  assert.equal(idleFrameIndex(testConfig, 0, 10), 0);
-  assert.equal(idleFrameIndex(testConfig, 5.9, 10), 59);
-  assert.equal(idleFrameIndex(testConfig, 6, 10), 0);
 });
 
 test("frame paths follow the file contract", () => {
@@ -154,12 +107,6 @@ test("vertical pointer movement is ignored on a yaw-only grid", () => {
   assert.equal(pointerToGridPosition(yawOnlyConfig, 0.5, 1).yaw, pointerToGridPosition(yawOnlyConfig, 0.5, -1).yaw);
 });
 
-test("a yaw-only grid blends only frames from its single pitch row", () => {
-  const layers = blendLayers(yawOnlyConfig, { yaw: 3.5, pitch: 0 });
-  assert.equal(layers.length, 2);
-  assert.ok(layers.every((layer) => layer.pitch === 0));
-});
-
 test("a yaw-only grid lists one path per yaw column", () => {
   const paths = gridFramePaths(yawOnlyConfig);
   assert.equal(paths.length, 9);
@@ -172,4 +119,15 @@ test("a yaw-only grid leaves room in the budget for larger frames than a full gr
   const full = planRender(testConfig, 2000, 1.5, true);
   assert.deepEqual(yawOnly, { size: 737, includeGrid: true });
   assert.deepEqual(full, { size: 597, includeGrid: true });
+});
+
+test("idle frames and grid columns map onto the same rotation", () => {
+  assert.equal(yawForIdleFrame(testConfig, 0), 0);
+  assert.equal(yawForIdleFrame(testConfig, testConfig.idleFrames - 1), testConfig.gridYaw - 1);
+  assert.equal(idleFrameForYaw(testConfig, 0), 0);
+  assert.equal(idleFrameForYaw(testConfig, testConfig.gridYaw - 1), testConfig.idleFrames - 1);
+});
+
+test("a single idle frame maps to the middle column", () => {
+  assert.equal(yawForIdleFrame({ ...testConfig, idleFrames: 1 }, 0), 4);
 });
