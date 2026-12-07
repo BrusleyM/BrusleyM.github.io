@@ -36,3 +36,7 @@ test("a manifest with an invalid angle range is rejected", () => {
 test("a manifest that would load an unreasonable number of frames is rejected", () => {
   assert.equal(parseHeroManifest({ ...testConfig, idleFrames: 500 }), null);
 });
+
+test("a yaw-only manifest with a single pitch row is accepted", () => {
+  assert.deepEqual(parseHeroManifest({ ...testConfig, gridPitch: 1 }), { ...testConfig, gridPitch: 1 });
+});
