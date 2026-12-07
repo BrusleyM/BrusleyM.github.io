@@ -1,4 +1,6 @@
 :root {
+  --card-radius: 16px;
+  --card-shadow: 0 14px 30px rgb(0 0 0 / 38%), inset 0 1px 0 rgb(255 255 255 / 5%);
   --bg: #080b12;
   --secondary: #101722;
   --card: #151e2b;
@@ -664,14 +666,15 @@ main:focus-visible {
 
 .work-card {
   overflow: hidden;
+  isolation: isolate;
   border: 1px solid var(--border);
   background: var(--secondary);
 }
 
 .spotlight {
   position: relative;
-  border-radius: 16px;
-  box-shadow: 0 14px 30px rgb(0 0 0 / 38%), inset 0 1px 0 rgb(255 255 255 / 5%);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
   transition: box-shadow 220ms ease, transform 220ms ease;
 }
 
@@ -855,9 +858,9 @@ main:focus-visible {
 .contact-form {
   padding: 44px;
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: var(--card-radius);
   background: var(--bg);
-  box-shadow: 0 14px 30px rgb(0 0 0 / 38%), inset 0 1px 0 rgb(255 255 255 / 5%);
+  box-shadow: var(--card-shadow);
 }
 
 .contact-form label {
@@ -997,7 +1000,7 @@ footer {
   .project-row, .project-row.reverse { grid-template-columns: 1fr; gap: 28px; padding: 18px; }
   .project-row.reverse > :first-child, .project-row.reverse .project-content { order: unset; }
   .project-content h3 { font-size: 36px; }
-  .projects-list { gap: 90px; }
+  .projects-list { gap: 28px; }
   .process { grid-template-columns: 1fr; gap: 0; }
   .process::before { top: 12px; bottom: 12px; left: 4px; width: 1px; height: auto; }
   .process-step { display: grid; padding: 0 0 38px; text-align: left; grid-template-columns: 28px 1fr; }
