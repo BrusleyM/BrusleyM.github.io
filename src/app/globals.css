@@ -319,6 +319,10 @@ textarea:focus-visible,
   outline-offset: 4px;
 }
 
+main:focus-visible {
+  outline: none;
+}
+
 .skip-link {
   position: fixed;
   z-index: 60;
@@ -334,7 +338,7 @@ textarea:focus-visible,
   transform: none;
 }
 
-.button:disabled {
+.button[aria-disabled="true"] {
   opacity: .55;
   cursor: not-allowed;
 }

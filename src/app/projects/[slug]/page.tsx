@@ -20,7 +20,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/projects/[sl
   return (
     <>
       <Nav />
-      <main id="content" className="case-study">
+      <main id="content" className="case-study" tabIndex={-1}>
         <section className="case-hero wrap">
           <Link className="back-link" href="/#projects">
             ← All projects

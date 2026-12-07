@@ -14,7 +14,7 @@ export default function HomePage() {
   return (
     <>
       <Nav />
-      <main id="content">
+      <main id="content" tabIndex={-1}>
         <section className="hero wrap" id="home">
           <div className="hero-copy">
             <p className="eyebrow">XR Developer / Software Engineer</p>

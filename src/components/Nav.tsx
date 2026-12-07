@@ -1,6 +1,6 @@
 "use client";
 
-import { KeyboardEvent, useRef, useState } from "react";
+import { FocusEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
 import { Logo } from "./Footer";
 
 const items = ["Home", "About", "Work", "Projects", "Contact"];
@@ -8,6 +8,15 @@ const items = ["Home", "About", "Work", "Projects", "Contact"];
 export function Nav() {
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (open) menu.current?.querySelector("a")?.focus();
+  }, [open]);
+
+  const closeMenuWhenFocusLeaves = (event: FocusEvent<HTMLElement>) => {
+    if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+  };
 
   const closeMenuOnEscape = (event: KeyboardEvent) => {
     if (event.key !== "Escape" || !open) return;
@@ -16,13 +25,13 @@ export function Nav() {
   };
 
   return (
-    <header className="nav-shell" onKeyDown={closeMenuOnEscape}>
+    <header className="nav-shell" onKeyDown={closeMenuOnEscape} onBlur={closeMenuWhenFocusLeaves}>
       <a className="skip-link" href="#content">
         Skip to content
       </a>
       <nav className="nav wrap" aria-label="Main navigation">
         <Logo />
-        <div id="main-menu" className={`nav-links ${open ? "open" : ""}`}>
+        <div ref={menu} id="main-menu" className={`nav-links ${open ? "open" : ""}`}>
           {items.map((item, index) => (
             <a
               key={item}
