@@ -450,16 +450,11 @@ textarea:focus-visible,
 .portrait {
   width: 100%;
   max-width: 520px;
-  margin-inline: auto;
+  margin: -12% auto 0;
 }
 
 .portrait img {
   width: 100%;
-  mask-image:
-    linear-gradient(to right, transparent, #000 12%, #000 90%, transparent),
-    linear-gradient(to bottom, transparent, #000 1%, #000 76%, transparent),
-    radial-gradient(32% 45% at 0 0, transparent 25%, #000);
-  mask-composite: intersect;
 }
 
 .about-copy .large {
