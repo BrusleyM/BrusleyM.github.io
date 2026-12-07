@@ -8,7 +8,7 @@ function bitmapNamed(name: string) {
   return { name, close: () => {} } as unknown as ImageBitmap;
 }
 
-function recordingRenderer() {
+function recordingRenderer({ withGrid = true } = {}) {
   const draws: { name: string; alpha: number }[] = [];
   const context = {
     globalAlpha: 1,
@@ -18,12 +18,11 @@ function recordingRenderer() {
   const idle = Array.from({ length: testConfig.idleFrames }, (_, index) => bitmapNamed(`idle ${index}`));
   const renderer = createHeroRenderer(canvas, 64, idle);
   if (!renderer) throw new Error("the renderer needs a context");
-  renderer.attachGrid(
-    Array.from({ length: testConfig.gridPitch }, (_, pitch) =>
-      Array.from({ length: testConfig.gridYaw }, (_, yaw) => bitmapNamed(`grid ${pitch} ${yaw}`)),
-    ),
+  const grid = Array.from({ length: testConfig.gridPitch }, (_, pitch) =>
+    Array.from({ length: testConfig.gridYaw }, (_, yaw) => bitmapNamed(`grid ${pitch} ${yaw}`)),
   );
-  return { renderer, draws };
+  if (withGrid) renderer.attachGrid(grid);
+  return { renderer, draws, grid };
 }
 
 function steeredTo(yaw: number, pitch: number): PlayerState {
@@ -47,4 +46,13 @@ test("an idle player draws exactly its idle frame", () => {
   const { renderer, draws } = recordingRenderer();
   renderer.render(initialPlayerState(testConfig));
   assert.deepEqual(draws, [{ name: "idle 30", alpha: 1 }]);
+});
+
+test("a grid frame asked for before the grid arrives is drawn once it does", () => {
+  const { renderer, draws, grid } = recordingRenderer({ withGrid: false });
+  renderer.render(steeredTo(3, 2));
+  assert.equal(draws.length, 0);
+  renderer.attachGrid(grid);
+  renderer.render(steeredTo(3, 2));
+  assert.deepEqual(draws, [{ name: "grid 2 3", alpha: 1 }]);
 });

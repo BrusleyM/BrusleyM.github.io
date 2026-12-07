@@ -7,7 +7,7 @@ export type HeroScheduler = {
 
 type SchedulerOptions = {
   visibilityTarget: Element;
-  beat: () => void;
+  beat: () => boolean;
   tick: (elapsedSeconds: number) => boolean;
 };
 
@@ -39,8 +39,7 @@ export function createHeroScheduler({ visibilityTarget, beat, tick }: SchedulerO
   };
 
   const playNextBeat = () => {
-    beat();
-    wake();
+    if (beat()) wake();
   };
 
   const synchronize = () => {

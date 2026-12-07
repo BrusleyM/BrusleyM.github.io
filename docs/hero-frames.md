@@ -31,5 +31,5 @@ Needs `ffmpeg`, `ffprobe`, `cwebp` and Node 22.18 or newer. Output is staged and
 
 ## Known limits
 
-- The grid has no pitch axis (`gridPitch: 1`); vertical pointer movement is ignored.
+- The grid has no pitch axis (`gridPitch: 1`); vertical pointer movement is ignored. Idle frames sit on the centre pitch row, so a future grid with pitch rows would need an eased return before idling.
 - Regenerating adds about 3.4 MB of binaries to history each time.

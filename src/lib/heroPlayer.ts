@@ -27,11 +27,14 @@ export function startHeroPlayer(options: HeroPlayerOptions) {
   let gridRequested = false;
   let gridReady = false;
   let stopped = false;
+  renderer.render(state);
 
   const scheduler = createHeroScheduler({
     visibilityTarget: canvas,
     beat: () => {
+      const previous = state;
       state = advanceIdle(config, state);
+      return state !== previous;
     },
     tick: (elapsedSeconds) => {
       state = advancePlayerState(state, elapsedSeconds);

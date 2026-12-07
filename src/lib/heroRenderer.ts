@@ -22,7 +22,7 @@ export function createHeroRenderer(canvas: HTMLCanvasElement, size: number, idle
     render: (state) => {
       const next = visibleFrame(state);
       if (isSameFrame(lastDrawn, next)) return;
-      const bitmap = next.source === "idle" ? idleFrames[next.index] : grid?.[next.pitch][next.yaw];
+      const bitmap = next.source === "idle" ? idleFrames[next.index] : grid?.[next.pitch]?.[next.yaw];
       if (!bitmap) return;
       lastDrawn = next;
       context.drawImage(bitmap, 0, 0, size, size);
