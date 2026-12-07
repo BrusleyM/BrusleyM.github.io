@@ -1,9 +1,9 @@
-import { advancePlayerState, initialPlayerState, isEasing, type PlayerState } from "./heroPlayerState.ts";
+import { advanceIdle, advancePlayerState, initialPlayerState, isEasing, releasePlayer, steerPlayer, type PlayerState } from "./heroPlayerState.ts";
 import type { HeroSequenceConfig } from "./heroConfig.ts";
 import { closeBitmaps } from "./heroFrameLoader.ts";
 import { createHeroRenderer } from "./heroRenderer.ts";
 import { createHeroScheduler } from "./heroScheduler.ts";
-import { pointerToGridPosition } from "./heroSequence.ts";
+import { pointerToGridPosition, type GridPosition } from "./heroSequence.ts";
 
 export type HeroPlayerOptions = {
   canvas: HTMLCanvasElement;
@@ -16,26 +16,35 @@ export type HeroPlayerOptions = {
 
 export function startHeroPlayer(options: HeroPlayerOptions) {
   const { canvas, hoverArea, config, renderSize, idleFrames, loadGridFrames } = options;
-  const renderer = createHeroRenderer(canvas, config, renderSize, idleFrames);
+  const renderer = createHeroRenderer(canvas, renderSize, idleFrames);
   if (!renderer) {
     closeBitmaps(idleFrames);
     return null;
   }
 
   let state: PlayerState = initialPlayerState(config);
-  let pointerInside = false;
+  let pointerTarget: GridPosition | null = null;
   let gridRequested = false;
   let gridReady = false;
   let stopped = false;
 
   const scheduler = createHeroScheduler({
     visibilityTarget: canvas,
+    beat: () => {
+      state = advanceIdle(config, state);
+    },
     tick: (elapsedSeconds) => {
       state = advancePlayerState(state, elapsedSeconds);
       renderer.render(state);
       return isEasing(state);
     },
   });
+
+  const steerTowardPointer = () => {
+    if (!gridReady || !pointerTarget) return;
+    state = steerPlayer(config, state, pointerTarget);
+    scheduler.wake();
+  };
 
   const requestGrid = async () => {
     if (!loadGridFrames || gridRequested) return;
@@ -48,32 +57,26 @@ export function startHeroPlayer(options: HeroPlayerOptions) {
     }
     renderer.attachGrid(frames);
     gridReady = true;
-    if (pointerInside) state = { ...state, mixTarget: 1 };
-    scheduler.wake();
+    steerTowardPointer();
   };
 
   const followPointer = (event: Event) => {
     const pointer = event as PointerEvent;
     if (pointer.pointerType === "touch") return;
-    pointerInside = true;
     void requestGrid();
     const bounds = canvas.getBoundingClientRect();
     if (bounds.width === 0 || bounds.height === 0) return;
-    state = {
-      ...state,
-      target: pointerToGridPosition(
-        config,
-        ((pointer.clientX - bounds.left) / bounds.width) * 2 - 1,
-        ((pointer.clientY - bounds.top) / bounds.height) * 2 - 1,
-      ),
-      mixTarget: gridReady ? 1 : 0,
-    };
-    scheduler.wake();
+    pointerTarget = pointerToGridPosition(
+      config,
+      ((pointer.clientX - bounds.left) / bounds.width) * 2 - 1,
+      ((pointer.clientY - bounds.top) / bounds.height) * 2 - 1,
+    );
+    steerTowardPointer();
   };
 
   const releasePointer = () => {
-    pointerInside = false;
-    state = { ...state, mixTarget: 0 };
+    pointerTarget = null;
+    state = releasePlayer(config, state);
     scheduler.wake();
   };
 

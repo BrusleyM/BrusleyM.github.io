@@ -1,13 +1,17 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  advanceIdle,
   advancePlayerState,
   approach,
   approachGridPosition,
-  describeFrame,
   initialPlayerState,
   isEasing,
-  needsRedraw,
+  isSameFrame,
+  releasePlayer,
+  steerPlayer,
+  visibleFrame,
+  type PlayerState,
 } from "./heroPlayerState.ts";
 import { pointerToGridPosition } from "./heroSequence.ts";
 import { testConfig } from "./testConfig.ts";
@@ -34,84 +38,90 @@ test("approaching a grid position moves both axes toward the target", () => {
   assert.ok(next.pitch < 2 && next.pitch > 0);
 });
 
-test("the player starts settled on the centre frame with no grid mix", () => {
+test("the player starts idle on the frame matching the centre column", () => {
   const state = initialPlayerState(testConfig);
-  assert.equal(state.mix, 0);
   assert.equal(isEasing(state), false);
-  assert.deepEqual(state.position, { yaw: 4, pitch: 2 });
+  assert.deepEqual(visibleFrame(state), { source: "idle", index: 30 });
 });
 
-test("a pointer target starts easing and eventually settles exactly", () => {
-  let state = { ...initialPlayerState(testConfig), target: { yaw: 8, pitch: 4 }, mixTarget: 1 };
+test("every idle beat moves exactly one frame and turns around at both ends", () => {
+  const config = { ...testConfig, idleFrames: 3 };
+  let state = initialPlayerState(config);
+  const played = [state.idleFrame];
+  for (let beat = 0; beat < 6; beat += 1) {
+    state = advanceIdle(config, state);
+    played.push(state.idleFrame);
+  }
+  assert.deepEqual(played, [1, 2, 1, 0, 1, 2, 1]);
+});
+
+test("a single idle frame never moves", () => {
+  const config = { ...testConfig, idleFrames: 1 };
+  assert.equal(advanceIdle(config, initialPlayerState(config)).idleFrame, 0);
+});
+
+test("steering starts from the pose the idle loop was showing", () => {
+  const idle = { ...initialPlayerState(testConfig), idleFrame: 59 };
+  const steered = steerPlayer(testConfig, idle, { yaw: 0, pitch: 2 });
+  assert.deepEqual(steered.position, { yaw: 8, pitch: 2 });
+  assert.deepEqual(visibleFrame(steered), { source: "grid", yaw: 8, pitch: 2 });
+});
+
+test("a moving pointer retargets without resetting the position", () => {
+  const first = advancePlayerState(steerPlayer(testConfig, initialPlayerState(testConfig), { yaw: 8, pitch: 4 }), 0.05);
+  assert.deepEqual(steerPlayer(testConfig, first, { yaw: 0, pitch: 0 }).position, first.position);
+});
+
+test("a steered player eases toward the pointer and settles exactly", () => {
+  let state = steerPlayer(testConfig, initialPlayerState(testConfig), { yaw: 8, pitch: 4 });
   assert.equal(isEasing(state), true);
   for (let step = 0; step < 600; step += 1) state = advancePlayerState(state, 1 / 60);
   assert.equal(isEasing(state), false);
-  assert.equal(state.mix, 1);
   assert.deepEqual(state.position, { yaw: 8, pitch: 4 });
 });
 
-test("releasing the pointer fades the mix back to zero and settles", () => {
-  let state = { ...initialPlayerState(testConfig), mix: 1, mixTarget: 0 };
-  for (let step = 0; step < 600; step += 1) state = advancePlayerState(state, 1 / 60);
-  assert.equal(state.mix, 0);
-  assert.equal(isEasing(state), false);
+test("idle beats are ignored while the pointer steers", () => {
+  const steered = steerPlayer(testConfig, initialPlayerState(testConfig), { yaw: 8, pitch: 4 });
+  assert.equal(advanceIdle(testConfig, steered), steered);
 });
 
-test("a very long gap is clamped so the idle clock does not jump", () => {
-  const state = advancePlayerState(initialPlayerState(testConfig), 60);
-  assert.ok(state.idleSeconds <= 0.25);
+test("releasing the pointer resumes the idle loop from the pose on screen", () => {
+  let state = steerPlayer(testConfig, initialPlayerState(testConfig), { yaw: 8, pitch: 2 });
+  for (let step = 0; step < 600; step += 1) state = advancePlayerState(state, 1 / 60);
+  const released = releasePlayer(testConfig, state);
+  assert.deepEqual(visibleFrame(released), { source: "idle", index: 59 });
+  assert.equal(isEasing(released), false);
+  assert.equal(advanceIdle(testConfig, released).idleFrame, 58);
+});
+
+test("releasing a player that was never steered changes nothing", () => {
+  const state = initialPlayerState(testConfig);
+  assert.equal(releasePlayer(testConfig, state), state);
+});
+
+test("the same frame is recognised and anything else needs drawing", () => {
+  assert.equal(isSameFrame(null, { source: "idle", index: 0 }), false);
+  assert.equal(isSameFrame({ source: "idle", index: 4 }, { source: "idle", index: 4 }), true);
+  assert.equal(isSameFrame({ source: "idle", index: 4 }, { source: "grid", yaw: 4, pitch: 0 }), false);
+  assert.equal(isSameFrame({ source: "grid", yaw: 4, pitch: 0 }, { source: "grid", yaw: 5, pitch: 0 }), false);
+});
+
+test("a very long gap is clamped so easing does not jump", () => {
+  const steered = steerPlayer(testConfig, initialPlayerState(testConfig), { yaw: 8, pitch: 2 });
+  assert.ok(advancePlayerState(steered, 60).position.yaw < 8);
 });
 
 test("a negative elapsed time is ignored", () => {
-  const state = advancePlayerState(initialPlayerState(testConfig), -5);
-  assert.equal(state.idleSeconds, 0);
-});
-
-test("the first frame always needs drawing", () => {
-  assert.equal(needsRedraw(null, describeFrame(testConfig, initialPlayerState(testConfig))), true);
-});
-
-test("an unchanged settled frame does not need redrawing", () => {
-  const frame = describeFrame(testConfig, initialPlayerState(testConfig));
-  assert.equal(needsRedraw(frame, { ...frame }), false);
-});
-
-test("a new idle frame needs drawing", () => {
-  const state = initialPlayerState(testConfig);
-  const before = describeFrame(testConfig, state);
-  const after = describeFrame(testConfig, { ...state, idleSeconds: 0.1 });
-  assert.equal(needsRedraw(before, after), true);
-});
-
-test("grid position changes are ignored while the grid is fully faded out", () => {
-  const state = initialPlayerState(testConfig);
-  const before = describeFrame(testConfig, state);
-  const after = describeFrame(testConfig, { ...state, position: { yaw: 7, pitch: 1 } });
-  assert.equal(needsRedraw(before, after), false);
-});
-
-test("grid position changes need drawing once the grid is visible", () => {
-  const state = { ...initialPlayerState(testConfig), mix: 1 };
-  const before = describeFrame(testConfig, state);
-  const after = describeFrame(testConfig, { ...state, position: { yaw: 5, pitch: 2 } });
-  assert.equal(needsRedraw(before, after), true);
-});
-
-test("a change smaller than the epsilon does not need drawing", () => {
-  const state = { ...initialPlayerState(testConfig), mix: 1 };
-  const before = describeFrame(testConfig, state);
-  const after = describeFrame(testConfig, { ...state, position: { yaw: 4.0005, pitch: 2 } });
-  assert.equal(needsRedraw(before, after), false);
+  const steered = steerPlayer(testConfig, initialPlayerState(testConfig), { yaw: 8, pitch: 2 });
+  assert.deepEqual(advancePlayerState(steered, -5).position, steered.position);
 });
 
 test("a yaw-only player moves a stray pitch back onto its single pitch row", () => {
   const yawOnly = { ...testConfig, gridPitch: 1 };
-  let state = {
+  let state: PlayerState = {
     ...initialPlayerState(yawOnly),
     position: { yaw: 4, pitch: 2 },
     target: pointerToGridPosition(yawOnly, 1, 1),
-    mixTarget: 1,
-    mix: 1,
   };
   for (let step = 0; step < 600; step += 1) state = advancePlayerState(state, 1 / 60);
   assert.deepEqual(state.position, { yaw: 8, pitch: 0 });

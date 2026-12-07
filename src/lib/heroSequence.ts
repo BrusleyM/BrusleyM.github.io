@@ -2,10 +2,6 @@ import { heroLimits, type HeroSequenceConfig } from "./heroConfig.ts";
 
 export type GridPosition = { yaw: number; pitch: number };
 
-export type FrameLayer = { yaw: number; pitch: number; alpha: number };
-
-const minimumLayerWeight = 0.001;
-
 function clamp(value: number, low: number, high: number) {
   return Math.min(high, Math.max(low, value));
 }
@@ -45,8 +41,16 @@ export function pointerToGridPosition(config: HeroSequenceConfig, normalizedX: n
   };
 }
 
-export function idleFrameIndex(config: HeroSequenceConfig, idleSeconds: number, framesPerSecond: number) {
-  return Math.floor(idleSeconds * framesPerSecond) % config.idleFrames;
+function rescaleIndex(index: number, fromCount: number, toCount: number) {
+  return fromCount > 1 ? (index * (toCount - 1)) / (fromCount - 1) : (toCount - 1) / 2;
+}
+
+export function yawForIdleFrame(config: HeroSequenceConfig, idleFrame: number) {
+  return rescaleIndex(idleFrame, config.idleFrames, config.gridYaw);
+}
+
+export function idleFrameForYaw(config: HeroSequenceConfig, yaw: number) {
+  return Math.round(rescaleIndex(yaw, config.gridYaw, config.idleFrames));
 }
 
 export function budgetSize(config: Pick<HeroSequenceConfig, "gridYaw" | "gridPitch" | "idleFrames">, includeGrid: boolean) {
@@ -77,32 +81,4 @@ export function planRender(
   const includeGrid = candidates.find((withGrid) => budgetSize(config, withGrid) >= heroLimits.minRenderSize);
   if (includeGrid === undefined) return null;
   return { size: renderSizeFor(config, displayWidthCssPixels, devicePixelRatio, includeGrid), includeGrid };
-}
-
-export function blendLayers(config: HeroSequenceConfig, position: GridPosition): FrameLayer[] {
-  const lastYaw = config.gridYaw - 1;
-  const lastPitch = config.gridPitch - 1;
-  const yaw = clamp(finiteOrZero(position.yaw), 0, lastYaw);
-  const pitch = clamp(finiteOrZero(position.pitch), 0, lastPitch);
-  const yawLow = Math.min(Math.floor(yaw), lastYaw);
-  const pitchLow = Math.min(Math.floor(pitch), lastPitch);
-  const yawHigh = Math.min(yawLow + 1, lastYaw);
-  const pitchHigh = Math.min(pitchLow + 1, lastPitch);
-  const yawFraction = yaw - yawLow;
-  const pitchFraction = pitch - pitchLow;
-
-  const weighted = [
-    { yaw: yawLow, pitch: pitchLow, weight: (1 - yawFraction) * (1 - pitchFraction) },
-    { yaw: yawHigh, pitch: pitchLow, weight: yawFraction * (1 - pitchFraction) },
-    { yaw: yawLow, pitch: pitchHigh, weight: (1 - yawFraction) * pitchFraction },
-    { yaw: yawHigh, pitch: pitchHigh, weight: yawFraction * pitchFraction },
-  ]
-    .filter((layer) => layer.weight > minimumLayerWeight)
-    .sort((a, b) => b.weight - a.weight);
-
-  let accumulated = 0;
-  return weighted.map((layer) => {
-    accumulated += layer.weight;
-    return { yaw: layer.yaw, pitch: layer.pitch, alpha: layer.weight / accumulated };
-  });
 }

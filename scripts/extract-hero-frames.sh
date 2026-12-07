@@ -3,7 +3,7 @@ set -euo pipefail
 
 usage() {
   echo "usage: scripts/extract-hero-frames.sh ORBIT.mp4" >&2
-  echo "env: OUT_DIR SEGMENT_START SEGMENT_END LOOP_MODE(crossfade|pingpong, default crossfade) CROP_SIZE CROP_X CROP_Y GRID_YAW IDLE_FRAMES LOOP_FADE_FRAMES YAW_RANGE_DEG PITCH_RANGE_DEG MAX_SIZE WEBP_QUALITY TONE_FILTER(comma-separated ffmpeg filters baked into every frame)" >&2
+  echo "env: OUT_DIR SEGMENT_START SEGMENT_END CROP_SIZE CROP_X CROP_Y GRID_YAW IDLE_FRAMES YAW_RANGE_DEG PITCH_RANGE_DEG MAX_SIZE WEBP_QUALITY TONE_FILTER(comma-separated ffmpeg filters baked into every frame)" >&2
   exit 2
 }
 
@@ -27,8 +27,6 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 out_dir="${OUT_DIR:-$root/public/hero}"
 grid_yaw="${GRID_YAW:-9}"
 idle_frames="${IDLE_FRAMES:-60}"
-fade_frames="${LOOP_FADE_FRAMES:-8}"
-loop_mode="${LOOP_MODE:-crossfade}"
 crop_size="${CROP_SIZE:-}"
 crop_x="${CROP_X:-}"
 crop_y="${CROP_Y:-}"
@@ -42,7 +40,6 @@ tone_filter="${TONE_FILTER:-}"
 
 require_integer GRID_YAW "$grid_yaw"
 require_integer IDLE_FRAMES "$idle_frames"
-require_integer LOOP_FADE_FRAMES "$fade_frames"
 require_integer SEGMENT_START "$segment_start"
 [[ -z "$segment_end" ]] || require_integer SEGMENT_END "$segment_end"
 for crop_value in "$crop_size" "$crop_x" "$crop_y"; do
@@ -72,13 +69,11 @@ video_frames="$(ffprobe -v error -count_frames -select_streams v:0 -show_entries
 
 segment_end="${segment_end:-$(( video_frames - 1 ))}"
 
-plan="$(NODE_NO_WARNINGS=1 node "$root/scripts/planHeroExtraction.ts" "$grid_yaw" "$idle_frames" "$fade_frames" "$source_size" "$max_size" "$video_frames" "$segment_start" "$segment_end" "$loop_mode")"
+plan="$(NODE_NO_WARNINGS=1 node "$root/scripts/planHeroExtraction.ts" "$grid_yaw" "$idle_frames" "$source_size" "$max_size" "$video_frames" "$segment_start" "$segment_end")"
 size="$(sed -n 1p <<<"$plan")"
 poster_size="$(sed -n 2p <<<"$plan")"
 read -r -a grid_indices <<<"$(sed -n 3p <<<"$plan")"
 read -r -a idle_indices <<<"$(sed -n 4p <<<"$plan")"
-read -r -a fade_weights <<<"$(sed -n 5p <<<"$plan")"
-fade_frames="${#fade_weights[@]}"
 
 scratch="$(mktemp -d)"
 trap 'rm -rf "$scratch"' EXIT
@@ -107,20 +102,9 @@ done
 extract "${grid_indices[$(( (grid_yaw - 1) / 2 ))]}" "$poster_size" "$scratch/poster.png"
 encode "$scratch/poster.png" "$staged/poster.webp"
 
-for (( index = 0; index < ${#idle_indices[@]}; index += 1 )); do
-  extract "${idle_indices[$index]}" "$size" "$scratch/source_${index}.png"
-done
-
 for (( index = 0; index < idle_frames; index += 1 )); do
-  name="$(printf 'i_%03d.webp' "$index")"
-  if (( index < fade_frames )); then
-    weight="${fade_weights[$index]}"
-    ffmpeg -v error -y -i "$scratch/source_$(( idle_frames + index )).png" -i "$scratch/source_${index}.png" \
-      -filter_complex "blend=all_expr='A*(1-${weight})+B*${weight}'" -frames:v 1 "$scratch/idle.png"
-    encode "$scratch/idle.png" "$staged/idle/$name"
-  else
-    encode "$scratch/source_${index}.png" "$staged/idle/$name"
-  fi
+  extract "${idle_indices[$index]}" "$size" "$scratch/idle.png"
+  encode "$scratch/idle.png" "$staged/idle/$(printf 'i_%03d.webp' "$index")"
 done
 
 printf '{"width":%d,"height":%d,"gridYaw":%d,"gridPitch":1,"idleFrames":%d,"yawRangeDeg":%s,"pitchRangeDeg":%s}\n' \

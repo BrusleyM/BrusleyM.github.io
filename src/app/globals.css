@@ -364,7 +364,6 @@ textarea:focus-visible,
   mask-image: radial-gradient(closest-side, #000 88%, transparent);
   mix-blend-mode: lighten;
   object-fit: cover;
-  transition: opacity .6s ease;
 }
 
 .core-canvas {
