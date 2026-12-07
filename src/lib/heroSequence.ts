@@ -18,6 +18,10 @@ export function gridFramePath(pitch: number, yaw: number) {
   return `/hero/grid/g_${pitch}_${yaw}.webp`;
 }
 
+export function burstFramePath(index: number) {
+  return `/hero/burst/b_${String(index).padStart(3, "0")}.webp`;
+}
+
 export function idleFramePath(index: number) {
   return `/hero/idle/i_${String(index).padStart(3, "0")}.webp`;
 }

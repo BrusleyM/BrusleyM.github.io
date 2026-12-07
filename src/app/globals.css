@@ -314,6 +314,7 @@ h1 span,
 a:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
+.core-trigger:focus-visible,
 .menu-toggle:focus-visible {
   outline: 2px solid var(--cyan);
   outline-offset: 4px;
@@ -388,6 +389,36 @@ main:focus-visible {
   object-fit: cover;
 }
 
+.core-burst {
+  position: absolute;
+  top: -2.5%;
+  left: -2.5%;
+  display: none;
+  width: 105%;
+  max-width: none;
+  height: 105%;
+  mix-blend-mode: lighten;
+  pointer-events: none;
+}
+
+.core-stage[data-burst="open"] .core-burst {
+  display: block;
+}
+
+.core-stage[data-burst="open"] .core-canvas {
+  visibility: hidden;
+}
+
+.core-trigger {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
 .core-canvas {
   opacity: 0;
 }
@@ -398,12 +429,6 @@ main:focus-visible {
 
 .core-stage:has(.core-canvas.playing) img {
   opacity: 0;
-}
-
-@supports not selector(:has(*)) {
-  .core-canvas {
-    display: none;
-  }
 }
 
 .core-label {

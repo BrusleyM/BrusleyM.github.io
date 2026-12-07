@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { deviceCanPlaySequence, watchReducedMotion } from "@/lib/heroCapabilities";
 import { heroPaths, posterSize } from "@/lib/heroConfig";
-import { fetchHeroManifest, loadGridBitmaps, loadIdleBitmaps } from "@/lib/heroFrameLoader";
+import { fetchHeroManifest, loadBurst, loadGridBitmaps, loadIdleBitmaps } from "@/lib/heroFrameLoader";
 import { startHeroPlayer, type HeroPlayer } from "@/lib/heroPlayer";
 import { planRender } from "@/lib/heroSequence";
 
@@ -22,7 +22,9 @@ function afterFirstPaint(task: () => void) {
 
 export default function CyanCoreSequence() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const burstCanvasRef = useRef<HTMLCanvasElement>(null);
   const [playing, setPlaying] = useState(false);
+  const [bursting, setBursting] = useState(false);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -36,6 +38,7 @@ export default function CyanCoreSequence() {
       player?.stop();
       player = null;
       setPlaying(false);
+      setBursting(false);
     };
 
     const cancelScheduledLoad = afterFirstPaint(async () => {
@@ -53,6 +56,9 @@ export default function CyanCoreSequence() {
         renderSize,
         idleFrames,
         loadGridFrames: plan.includeGrid ? () => loadGridBitmaps(config, renderSize, abort.signal) : null,
+        burstCanvas: burstCanvasRef.current,
+        loadBurst: () => loadBurst(config, abort.signal),
+        onBurstChange: setBursting,
       });
       setPlaying(player !== null);
     });
@@ -82,6 +88,10 @@ export default function CyanCoreSequence() {
         height={posterSize}
         aria-hidden="true"
       />
+      <canvas ref={burstCanvasRef} className="core-burst" aria-hidden="true" />
+      {playing && (
+        <button type="button" className="core-trigger" aria-label="Take the Cyan Core apart and reassemble it" aria-disabled={bursting} />
+      )}
     </>
   );
 }

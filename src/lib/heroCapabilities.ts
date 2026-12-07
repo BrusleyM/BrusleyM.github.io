@@ -6,6 +6,7 @@ type NavigatorHints = Navigator & {
 };
 
 export function deviceCanPlaySequence() {
+  if (!CSS.supports("selector(:has(*))")) return false;
   if (matchMedia(reducedMotionQuery).matches) return false;
   const hints = navigator as NavigatorHints;
   if (hints.connection?.saveData) return false;
