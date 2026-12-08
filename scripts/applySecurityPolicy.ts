@@ -4,7 +4,12 @@ import { externalSources } from "../src/data/externalSources.ts";
 import { contentSecurityPolicyFor, withSecurityMeta } from "../src/lib/securityPolicy.ts";
 
 const exportFolder = "out";
-const pages = readdirSync(exportFolder, { recursive: true, encoding: "utf8" }).filter((file) => file.endsWith(".html"));
+const pages = readdirSync(exportFolder, { recursive: true, encoding: "utf8" })
+  .filter(
+    (file) =>
+      file.endsWith(".html") &&
+      !file.startsWith("google")
+  );
 if (!pages.length) throw new Error(`no exported pages found in ${exportFolder}`);
 
 const documents = pages.map((page) => {
