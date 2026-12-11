@@ -67,8 +67,8 @@ export default async function CaseStudyPage({ params }: PageProps<"/projects/[sl
             <SectionTitle eyebrow={numbered("In Action")} title={study.footage.title} />
             <div className="clip-grid">
               {study.footage.clips.map((clip, i) => (
-                <figure key={clip.src}>
-                  <video src={clip.src} poster={clip.poster} aria-labelledby={`clip-${i}`} controls muted loop playsInline preload="none" />
+                <figure key={clip.src} className={clip.wide ? "wide" : undefined}>
+                  <video src={clip.src} poster={clip.poster} aria-labelledby={`clip-${i}`} controls loop={clip.loop} playsInline preload="none" />
                   <figcaption id={`clip-${i}`}>{clip.caption}</figcaption>
                 </figure>
               ))}
