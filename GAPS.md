@@ -21,3 +21,4 @@
 - Security settings only the owner can change: turn on Settings > Code security > private vulnerability reporting (SECURITY.md relies on it), Dependabot alerts, and Settings > Pages > Enforce HTTPS. What Pages cannot do is in `docs/security.md`.
 - `src/data/externalSources.ts` should take the analytics origin from `site.analyticsEndpoint` instead of repeating it.
 - Cards lift 4px on hover, so a pointer resting on the very bottom edge can make one flicker (accepted for now).
+- CV header links (site, GitHub, LinkedIn) are plain text, not clickable.
