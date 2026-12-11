@@ -2,7 +2,7 @@
 
 ## In place
 
-- A Content Security Policy is written into every exported page by `scripts/applySecurityPolicy.ts`, the last step of `npm run build`. Inline scripts and styles are allowed only by their exact hash. Files copied as they are from `public/`, such as the Google verification file, are left untouched. Every page carries the same policy, because moving between pages in the browser keeps the first one. The build fails if a page has no charset tag to place the policy after.
+- A Content Security Policy is written into every exported page by `scripts/applySecurityPolicy.ts`, the last step of `npm run build`. Inline scripts and styles are allowed only by their exact hash. Files copied unchanged from `public/`, such as the Google verification file, are left untouched. Every page carries the same policy, because moving between pages in the browser keeps the first one. The build fails if a page has no charset tag to place the policy after.
 - External hosts the pages may use are listed in `src/data/externalSources.ts`: the GoatCounter analytics script and endpoint, and the contact form endpoint once `formEndpoint` is set. Anything else is blocked.
 - `strict-origin-when-cross-origin` referrer policy.
 - CI and the deploy fail on high or critical advisories in production dependencies. Dependabot proposes npm and GitHub Actions updates weekly, and the actions the workflows name are pinned to commit SHAs. `upload-pages-artifact` itself still calls `upload-artifact` by tag.
