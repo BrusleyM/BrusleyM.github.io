@@ -943,6 +943,8 @@ footer {
 .clip-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
 .clip-grid figure { margin: 0; }
 .clip-grid video { display: block; width: 100%; aspect-ratio: 576 / 1248; border: 1px solid var(--border); border-radius: var(--card-radius); background: var(--secondary); box-shadow: var(--card-shadow); }
+.clip-grid .wide { grid-column: 1 / -1; }
+.clip-grid .wide video { aspect-ratio: 16 / 9; }
 .clip-grid figcaption { margin-top: 16px; color: var(--muted); font-size: 14px; }
 .clip-note { margin: 32px 0 0; color: var(--faint); font-size: 12px; }
 .case-split { display: grid; grid-template-columns: 1fr 1fr; gap: 13%; }

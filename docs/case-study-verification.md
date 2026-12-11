@@ -1,6 +1,6 @@
 # Case study verification
 
-Drafts: `ping-pong-vr` and `framework` in `src/data/caseStudies.ts`, both `status: "draft"`. Only entries with `status: "published"` get a home-page link and a static page (`src/data/publishedCaseStudies.ts`), so the drafts 404 until the status is changed to `"published"`.
+`ping-pong-vr` is published; `framework` in `src/data/caseStudies.ts` is still `status: "draft"`. Only entries with `status: "published"` get a home-page link and a static page (`src/data/publishedCaseStudies.ts`), so a draft 404s.
 
 Paths: PP = repository `BrusleyM/Ping-Pong` (`Assets/_Project/Scripts` for code), FW = repository `BrusleyM/Framework` with submodules `Assets/Framework Package` (`BrusleyM/Framework-package`) and `Assets/Framework Core` (`BrusleyM/Framework-core`). PR numbers are in `BrusleyM/Ping-Pong` unless stated. Mark each row OK or fix it.
 
@@ -50,12 +50,12 @@ Paths: PP = repository `BrusleyM/Ping-Pong` (`Assets/_Project/Scripts` for code)
 
 ## Not verified, need from Brusley
 
-1. **Role and contributors.** No Role section is shown for either draft or for NEOXR. `git shortlog -sne --all` in Ping-Pong lists commits under three "Vishnu" identities (about 541), two other people (4 commits: tebatsomaapola, Mahlatse Seloane) and CI bots. Framework (test project) is all "Vishnu" plus bots; Framework-package and Framework-core likewise. I assumed the "Vishnu" identities are you: confirm, and write the role you want shown (contributors exist on Ping-Pong).
+1. **Role and contributors.** The owner approved "Designed and led development" for NEOXR and Ping-Pong; other contributors are not named. Framework role is not shown yet.
 2. **Framing in the problem sections** ("one game, three kinds of opponent", "the tutorial teaches the controls and the rules"; Framework "a guided flow as one reusable runner") is my reading of the code and READMEs, not a statement from you. Confirm or reword.
 3. **Timeline, team size, dates, outcomes.** None in the drafts and none found. Add only what you can state.
 4. **Meta XR SDK version.** `HANDOFF.md` says 78, Notion says 205, the manifest says 209. The draft names no version.
-5. **Is online play live for players?** A reviewer reports the online button is disabled in the game, so the home-page card no longer mentions online play. The Ping-Pong draft (tagline, overview, objectives) still does and must be reworded or confirmed before it is published. PR 150 is merged, but I did not check the Meta release state. `HANDOFF.md` is dated 2026-11-13 and is out of date.
+5. **Online play.** Untested between two headsets, as is voice chat. The Ping-Pong page says "online play is in testing" and does not mention voice. Do not present either as live. The owner confirmed the right to show the assets visible in the match capture.
 6. **Notion.** Only the Ping Pong task database schema and Framework page search snippets were read, not task rows or ticket bodies. Nothing in the drafts relies on Notion.
 7. **Technologies for NEOXR** come from the existing page content, not from a source I checked.
-8. **Screenshots, video, store or repo links** for both projects.
+8. **Screenshots, video, store or repo links.** Ping-Pong has an editor capture, not headset footage. Framework has none. No links for either.
 9. Whether the forklift training is for a client or personal. Nothing in the drafts says.
