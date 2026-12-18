@@ -323,7 +323,7 @@ h1 span,
   to { --ring-angle: 360deg; }
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .button.primary:not([aria-disabled="true"]):hover {
     border-color: var(--cyan);
     box-shadow: 0 14px 28px rgb(0 0 0 / 50%), 0 0 32px rgb(0 212 255 / 18%);
@@ -1100,6 +1100,6 @@ footer {
   .spotlight::before,
   .spotlight::after { display: none; }
   .spotlight:hover { transform: none; }
-  .button.button:hover, .button.button:active { transform: none; }
+  .button:active { transform: none !important; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
