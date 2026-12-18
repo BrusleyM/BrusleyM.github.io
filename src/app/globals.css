@@ -324,13 +324,13 @@ h1 span,
 }
 
 @media (hover: hover) {
-  .button.primary:hover {
+  .button.primary:not([aria-disabled="true"]):hover {
     border-color: var(--cyan);
     box-shadow: 0 14px 28px rgb(0 0 0 / 50%), 0 0 32px rgb(0 212 255 / 18%);
     transform: translateY(-2px);
   }
 
-  .button.secondary:hover {
+  .button.secondary:not([aria-disabled="true"]):hover {
     border-color: #637184;
     box-shadow: 0 14px 28px rgb(0 0 0 / 50%), inset 0 1px 0 rgb(255 255 255 / 10%);
     transform: translateY(-2px);
@@ -363,6 +363,7 @@ h1 span,
 }
 
 .social-row a::after,
+.footer-links a::after,
 .footer-bottom a::after,
 .back-link::after,
 .text-button::after {
@@ -372,9 +373,7 @@ h1 span,
 }
 
 .footer-links a::after {
-  position: absolute;
   inset: -5px 0;
-  content: "";
 }
 
 .button:focus-visible,
@@ -1101,5 +1100,6 @@ footer {
   .spotlight::before,
   .spotlight::after { display: none; }
   .spotlight:hover { transform: none; }
+  .button.button:hover, .button.button:active { transform: none; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }

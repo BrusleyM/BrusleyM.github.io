@@ -10,15 +10,22 @@ import {
   honeypotField,
   normaliseSubmission,
 } from "@/lib/contactSubmission";
+import { contactStatusViews, ContactStatus } from "@/lib/contactStatus";
 import { Arrow, Tick } from "./Icons";
 
 const sendTimeoutMs = 30000;
+
+const statusIcons = {
+  arrow: <Arrow />,
+  spinner: <span className="spinner" aria-hidden="true" />,
+  tick: <Tick />,
+};
 
 const idsFor = (name: ContactField) => ({ label: `contact-${name}-label`, error: `contact-${name}-error` });
 
 export function ContactForm() {
   const [errors, setErrors] = useState<ContactErrors>({});
-  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "failed" | "unconfirmed">("idle");
+  const [status, setStatus] = useState<ContactStatus>("idle");
   const form = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
@@ -52,13 +59,7 @@ export function ContactForm() {
   };
 
   const sent = status === "sent";
-  const note = {
-    idle: "",
-    sending: "Sending your message…",
-    sent: "I’ll get back to you as soon as possible.",
-    failed: "Your message was not sent. Your text is still here, so please try again later.",
-    unconfirmed: "I could not confirm that your message was sent. Your text is still here.",
-  }[status];
+  const view = contactStatusViews[status];
   const fieldProps = (name: ContactField) => ({
     name,
     required: true,
@@ -93,11 +94,11 @@ export function ContactForm() {
         copies of your network address and email address may be kept for at least a day.
       </p>
       <button className="button primary submit" type="submit" aria-disabled={sent || status === "sending"}>
-        {sent ? "Message sent — thank you" : status === "sending" ? "Sending…" : "Send enquiry"}
-        {sent ? <Tick /> : status === "sending" ? <span className="spinner" aria-hidden="true" /> : <Arrow />}
+        {view.label}
+        {statusIcons[view.icon]}
       </button>
-      <p className={status === "failed" || status === "unconfirmed" ? "form-note error" : "form-note"} role="status">
-        {note}
+      <p className={view.isError ? "form-note error" : "form-note"} role="status">
+        {view.note}
       </p>
     </form>
   );
