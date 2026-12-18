@@ -2,6 +2,12 @@ export const Arrow = ({ down = false }: { down?: boolean }) => (
   <span aria-hidden="true">{down ? "↓" : "↗"}</span>
 );
 
+export const Tick = () => (
+  <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18">
+    <path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" strokeWidth="2" />
+  </svg>
+);
+
 export const Chevron = () => (
   <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18">
     <path d="M4 10h11M11 6l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.5" />
