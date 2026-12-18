@@ -10,7 +10,7 @@ import {
   honeypotField,
   normaliseSubmission,
 } from "@/lib/contactSubmission";
-import { Arrow } from "./Icons";
+import { Arrow, Tick } from "./Icons";
 
 const sendTimeoutMs = 30000;
 
@@ -93,9 +93,10 @@ export function ContactForm() {
         copies of your network address and email address may be kept for at least a day.
       </p>
       <button className="button primary submit" type="submit" aria-disabled={sent || status === "sending"}>
-        {sent ? "Message sent — thank you" : status === "sending" ? "Sending…" : "Send enquiry"} {!sent && <Arrow />}
+        {sent ? "Message sent — thank you" : status === "sending" ? "Sending…" : "Send enquiry"}
+        {sent ? <Tick /> : status === "sending" ? <span className="spinner" aria-hidden="true" /> : <Arrow />}
       </button>
-      <p className="form-note" role="status">
+      <p className={status === "failed" || status === "unconfirmed" ? "form-note error" : "form-note"} role="status">
         {note}
       </p>
     </form>
